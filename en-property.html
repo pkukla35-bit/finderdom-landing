@@ -115,7 +115,7 @@ function setMain(i){ IDX=i; document.getElementById('mainImg').src=IMGS[i]; docu
     }
     wrap.innerHTML = `${l.status==='pending'?`<div class="box" style="border-color:rgba(255,184,0,.5);margin-bottom:12px">⏳ ${T('pending')}</div>`:''}
       <div><span class="tag">${trans}</span><span class="tag">${TY[l.type]||esc(l.type||'')}</span><span class="tag">${l.country_flag||''} ${esc(l.country_name||'')}</span></div>
-      <h1>${esc(title)}</h1><div class="loc">📍 ${esc(l.location||l.city||'')}</div>
+      <h1>${esc(title)}</h1><div class="loc">📍 ${esc(EN ? [l.city,l.region,l.country_name].filter(Boolean).join(', ') : (l.location||l.city||''))}</div>
       ${gal}
       <div class="cols"><div>
         <div class="specs">${specs.map(s=>`<div class="spec"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')}</div>

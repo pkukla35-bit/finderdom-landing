@@ -16,10 +16,12 @@ window.FD_I18N = (function () {
   function apply(root) {
     root = root || document;
     document.documentElement.lang = lang;
-    root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-    root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
-    root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+    // brak klucza w słowniku (np. PL = teksty wpisane w HTML) → zostawiamy treść z HTML
+    const has = k => dict[lang][k] != null;
+    root.querySelectorAll('[data-i18n]').forEach(el => { if (has(el.dataset.i18n)) el.textContent = t(el.dataset.i18n); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(el => { if (has(el.dataset.i18nPh)) el.placeholder = t(el.dataset.i18nPh); });
+    root.querySelectorAll('[data-i18n-html]').forEach(el => { if (has(el.dataset.i18nHtml)) el.innerHTML = t(el.dataset.i18nHtml); });
+    root.querySelectorAll('[data-i18n-title]').forEach(el => { if (has(el.dataset.i18nTitle)) el.title = t(el.dataset.i18nTitle); });
     if (lang === 'en') root.querySelectorAll('[data-href-en]').forEach(el => { el.href = el.dataset.hrefEn; });
   }
   function url(l) {

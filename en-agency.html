@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>List your properties to Polish buyers — free | FinderDom.pl for agencies</title>
+<title>List your properties to Polish buyers — 5 free, unlimited PLN 45/month | FinderDom.pl for agencies</title>
 <link rel="canonical" href="https://www.finderdom.pl/en/agency">
-<meta name="description" content="Real-estate agencies abroad: list up to 20 properties for free on FinderDom.pl — Poland's property search engine. Write in English, we translate into Polish and show prices in PLN.">
+<meta name="description" content="Real-estate agencies abroad: list 5 properties for free, unlimited for PLN 45/month on FinderDom.pl — Poland's property search engine. Write in English, we translate into Polish and show prices in PLN.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/scripts/i18n.js"></script>
 <style>
@@ -78,14 +78,14 @@
 <main>
 <section class="hero" id="hero">
   <div class="eyebrow">🏢 For real-estate agencies abroad</div>
-  <h1>Reach <span>Polish buyers</span> — list your properties for free</h1>
-  <p class="lead">FinderDom.pl is a Polish property search engine with a dedicated section for homes abroad. Add up to <b>20 listings free of charge</b> — you write in English, we translate into Polish and show prices in PLN. Every listing is reviewed before it goes live (usually within 24 h).</p>
+  <h1>Reach <span>Polish buyers</span> — 5 listings free, unlimited for PLN 45 / month</h1>
+  <p class="lead">FinderDom.pl is a Polish property search engine with a dedicated section for homes abroad. Your first <b>5 listings are free</b>; unlimited listings cost <b>PLN 45 / month</b> (≈ €10, no contract). You write in English, we translate into Polish and show prices in PLN. Every listing is reviewed before it goes live (usually within 24 h).</p>
 </section>
 <div class="grid" id="benefits">
   <div class="card"><div class="ic">🇵🇱</div><h3>Polish buyers</h3><p>Poles are among the most active foreign buyers in Spain, Italy and Portugal. Your listing appears next to 5 000+ properties abroad.</p></div>
   <div class="card"><div class="ic">🌐</div><h3>Automatic translation</h3><p>Write the title and description in English — the Polish version is generated automatically and shown to Polish users.</p></div>
   <div class="card"><div class="ic">📞</div><h3>Direct leads</h3><p>Logged-in buyers see your phone, e-mail and a link to the listing on your website. No commission, no middleman.</p></div>
-  <div class="card"><div class="ic">🆓</div><h3>Free at launch</h3><p>Up to 20 active listings per agency, 12 photos each. Paid promotion options will come later — early agencies keep the free quota.</p></div>
+  <div class="card"><div class="ic">💳</div><h3>Simple pricing</h3><p>5 active listings free forever. Need more? Unlimited listings for PLN 45 / month (≈ €10), paid by card, cancel any time. 12 photos per listing.</p></div>
 </div>
 
 <div class="form" id="authBox">
@@ -108,6 +108,7 @@
 
 <div id="dash" style="display:none">
   <div class="msg" id="agStatus"></div>
+  <div class="form" id="planBox" style="margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"></div>
   <h2 id="formTitle">➕ Add a listing</h2>
   <div class="form">
     <div class="msg" id="msg"></div>
@@ -170,9 +171,20 @@ async function init(){
   show($('agStatus'), a.status==='approved'?'ok':(a.status==='blocked'?'err':'info'),
     `${a.country_flag} ${a.company} — ` + (a.status==='approved' ? `verified agency · ${c.active} live, ${c.pending} awaiting review, ${c.hidden} hidden` : a.status==='blocked' ? 'account blocked — contact kontakt@finderdom.pl' : `new account: your first listings will be reviewed by our team (usually within 24 h) · ${c.pending} awaiting review, ${c.active} live`));
   $('fCountry').value=a.country||'ES';
-  $('limitInfo').textContent=`${c.active+c.pending} / ${ME.limit} listings used`;
+  renderPlan();
   loadMine();
 }
+function usedTxt(used){ return ME.limit==null ? `${used} listings · unlimited plan` : `${used} / ${ME.limit} free listings used`; }
+function renderPlan(){ const p=ME.plan||{}; const c=ME.counts||{}; const used=(c.active||0)+(c.pending||0);
+  $('planBox').innerHTML = p.active
+    ? `<div style="flex:1"><b>✅ Unlimited plan active</b><div class="muted">PLN ${p.price_pln} / 30 days · valid until ${esc(String(p.expires_at||'').slice(0,10))} · renew any time (days are added).</div></div><button class="btn sec" type="button" id="buyBtn">Extend 30 days — PLN ${p.price_pln}</button>`
+    : `<div style="flex:1"><b>Free plan: ${used} / ${ME.free_limit} listings</b><div class="muted">Need more? Unlimited listings for <b>PLN ${p.price_pln} / month</b> (≈ €10), card payment via Stripe, no contract.</div></div><button class="btn" type="button" id="buyBtn">Go unlimited — PLN ${p.price_pln} / month →</button>`;
+  $('limitInfo').textContent=usedTxt(used);
+  $('buyBtn').onclick=async()=>{ $('buyBtn').disabled=true; try{ const d=await api('/api/payments/checkout',{method:'POST',body:JSON.stringify({plan:'agency_abroad'})}); location.href=d.url; }catch(e){ alert(e.message); $('buyBtn').disabled=false; } };
+}
+async function verifyReturn(){ const p=new URLSearchParams(location.search); const sid=p.get('session_id'); if(!sid||!store.get()) return;
+  try{ const d=await api('/api/payments/verify?session_id='+encodeURIComponent(sid)); history.replaceState(null,'','/en/agency'); if(d.paid){ show($('msg'),'ok','Payment received — unlimited listings are active. Thank you!'); } }catch(e){ show($('msg'),'err','Could not verify the payment: '+e.message); }
+  if(p.get('cancelled')) history.replaceState(null,'','/en/agency'); }
 
 /* ── listing form ── */
 document.querySelectorAll('#fTrans button').forEach(b=>{ b.onclick=()=>{ document.querySelectorAll('#fTrans button').forEach(x=>x.classList.toggle('on',x===b)); TRANS=b.dataset.v; }; });
@@ -186,7 +198,7 @@ $('lf').onsubmit=async e=>{ e.preventDefault(); show($('msg'),'',''); $('saveBtn
   try{ if(EDIT){ await api('/api/zagranica/agency/listings/'+encodeURIComponent(EDIT.external_id),{method:'PATCH',body:JSON.stringify(payload())}); show($('msg'),'ok','Saved. The listing goes back to review after changes.'); }
        else { const d=await api('/api/zagranica/agency/listings',{method:'POST',body:JSON.stringify(payload())}); EDIT=d.listing; $('photoSec').style.display=''; renderPhotos([]); $('formTitle').textContent='📷 Now add photos'; $('cancelEdit').style.display=''; $('saveBtn').textContent='Save changes →'; show($('msg'),'ok','Listing saved (awaiting review). Add photos now — listings without photos are not published.'); }
        loadMine(); }
-  catch(err){ show($('msg'),'err',err.message); } finally{ $('saveBtn').disabled=false; } };
+  catch(err){ show($('msg'),'err',err.message + (err.status===402?' Use the "Go unlimited" button above.':'')); if(err.status===402) window.scrollTo({top:$('planBox').offsetTop-80,behavior:'smooth'}); } finally{ $('saveBtn').disabled=false; } };
 
 /* ── photos ── */
 function renderPhotos(imgs){ $('photos').innerHTML=imgs.map(u=>`<div class="ph"><img src="${esc(u)}" alt=""><button type="button" class="x" data-u="${esc(u)}">✕</button></div>`).join(''); $('photos').querySelectorAll('.x').forEach(b=>{ b.onclick=async()=>{ try{ const d=await api('/api/zagranica/agency/listings/'+encodeURIComponent(EDIT.external_id)+'/photo?url='+encodeURIComponent(b.dataset.u),{method:'DELETE'}); renderPhotos(d.images); loadMine(); }catch(e){ $('phMsg').textContent=e.message; } }; }); }
@@ -199,11 +211,11 @@ async function loadMine(){ try{ const d=await api('/api/zagranica/agency/listing
   const B={active:'<span class="badge">live</span>',pending:'<span class="badge pending">awaiting review</span>',hidden:'<span class="badge off">hidden</span>',rejected:'<span class="badge rej">needs changes</span>'};
   $('mine').innerHTML = MINE.map(l=>`<div class="item">${l.image?`<img src="${esc(l.image)}" alt="">`:'<div class="noimg">no photo</div>'}<div class="t"><b>${esc(l.title)} ${B[l.status]||''}</b><span>${esc(l.country_flag||'')} ${esc(l.city||'')}, ${esc(l.country_name_en||'')} · ${l.transaction_type==='wynajem'?'rent':'sale'} · ${Number(l.price_orig||0).toLocaleString('en-US')} ${esc(l.currency_orig||'')} ≈ PLN ${Number(l.price||0).toLocaleString('en-US')} · ${(l.images||[]).length} photos</span>${l.title_pl?`<span style="display:block;color:#7f93bd">🇵🇱 ${esc(l.title_pl)}</span>`:''}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sec sm" href="/en/property?id=${encodeURIComponent(l.external_id)}" target="_blank" style="text-decoration:none">View</a><button class="btn sec sm" type="button" onclick="editL('${esc(l.external_id)}')">Edit / photos</button>${l.status==='hidden'?`<button class="btn sec sm" type="button" onclick="act('${esc(l.external_id)}','show')">Show</button>`:`<button class="btn sec sm" type="button" onclick="act('${esc(l.external_id)}','hide')">Hide</button>`}<button class="btn sec sm" type="button" onclick="act('${esc(l.external_id)}','delete')">Delete</button></div></div>`).join('') || '<p class="muted">No listings yet — add your first one above.</p>';
-  if(ME){ const used=MINE.filter(l=>l.status==='active'||l.status==='pending').length; $('limitInfo').textContent=`${used} / ${ME.limit} listings used`; }
+  if(ME){ const used=MINE.filter(l=>l.status==='active'||l.status==='pending').length; $('limitInfo').textContent=usedTxt(used); }
  }catch(e){ $('mine').innerHTML='<p class="muted">'+esc(e.message)+'</p>'; } }
 window.editL=id=>{ const l=MINE.find(x=>x.external_id===id); if(l) fill(l); };
 window.act=async(id,a)=>{ if(a==='delete'&&!confirm('Delete this listing?')) return; try{ await api('/api/zagranica/agency/listings/'+encodeURIComponent(id)+'/status?action='+a,{method:'POST'}); if(EDIT&&EDIT.external_id===id&&a==='delete') resetForm(); loadMine(); }catch(e){ alert(e.message); } };
-init();
+(async()=>{ await verifyReturn(); init(); })();
 </script>
 </body>
 </html>

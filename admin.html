@@ -457,7 +457,7 @@ async function loadZagranicaBiura(){
     document.getElementById('zbCards').innerHTML = `
       <div class="card"><div class="card-title">⏳ Oferty do akceptacji</div><div class="card-value amber">${d.pending}</div><div class="card-sub">publikacja po Twoim OK</div></div>
       <div class="card"><div class="card-title">🌍 Oferty biur aktywne</div><div class="card-value">${d.active}</div><div class="card-sub">widoczne na /zagranica i /en</div></div>
-      <div class="card"><div class="card-title">🏢 Biura zagraniczne</div><div class="card-value">${d.agencies.length}</div><div class="card-sub">${d.agencies.filter(a => a.status === 'approved').length} zweryfikowanych · ${d.agencies.filter(a => a.status === 'pending').length} nowych · limit ${20} ofert/biuro, za darmo</div></div>`;
+      <div class="card"><div class="card-title">🏢 Biura zagraniczne</div><div class="card-value">${d.agencies.length}</div><div class="card-sub">${d.agencies.filter(a => a.status === 'approved').length} zweryfikowanych · ${d.agencies.filter(a => a.status === 'pending').length} nowych · 5 ofert za darmo, bez limitu 45 zł/mies. (plan agency_abroad)</div></div>`;
     const items = d.listings.slice().sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
     document.getElementById('zbListings').innerHTML = items.map(l => `<tr style="${l.status === 'active' || l.status === 'pending' ? '' : 'opacity:.55'}">
       <td>${when(l.created_at)}</td><td>${escapeHtml(l.agency_name || '')}<br><small style="color:#8ba3d4">${escapeHtml(l.agency_email || '')}<br>${escapeHtml(l.agency_phone || '')}</small></td>

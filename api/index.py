@@ -89,9 +89,9 @@ async def _stripe_cfg():
         stripe.api_key = _STRIPE_RT["secret"]
     return _STRIPE_RT["secret"], _STRIPE_RT["whsec"]
 
-PLANS = {"individual": 25, "solo": 49, "business": 49}  # 24.11: Osobisty 25, Firmowy 49 (cała Polska, 4 loginy); solo = wycofany z oferty, zostaje dla istniejących kont
+PLANS = {"individual": 25, "solo": 49, "business": 49, "agency_abroad": 45}  # 24.11: Osobisty 25, Firmowy 49 (cała Polska, 4 loginy); solo = wycofany z oferty, zostaje dla istniejących kont; agency_abroad 45 = biuro zagraniczne bez limitu ofert (29.11)
 ARCHIVE_PRIVATE_DAYS = 90   # wygasłe oferty PRYWATNE zostają w archiwum (dla biur) tyle dni po zniknięciu z portalu  # gross PLN per 30 days
-PLAN_LABELS = {"individual": "Osobisty", "solo": "Biuro jednoosobowe", "business": "Firmowy"}
+PLAN_LABELS = {"individual": "Osobisty", "solo": "Biuro jednoosobowe", "business": "Firmowy", "agency_abroad": "Agency Abroad — unlimited listings"}
 # Plany „biurowe”: pełne funkcje B2B (CRM, leady, wyceny bez limitu). Solo = 1 login (bez agentów), Firmowy = 4 loginy w cenie.
 BUSINESS_TIERS = {"business", "solo"}
 VALUATION_PRICE = 10  # PLN one-time per property valuation PDF (24.11: było 35)
@@ -3458,6 +3458,11 @@ async def create_checkout(body: CheckoutRequest, user: dict = Depends(current_us
     promo = (user.get("promo") or {}).get(body.plan)
     price_pln = promo if isinstance(promo, (int, float)) and promo > 0 else PLANS[body.plan]
     desc = "Dostęp do funkcji premium na 30 dni." + (f" Cena promocyjna za pierwszy miesiąc (standardowo {PLANS[body.plan]} zł)." if promo else "")
+    abroad = body.plan == "agency_abroad"   # 🌍 biuro zagraniczne: checkout po angielsku, powrót na /en/agency
+    if abroad:
+        if not user.get("foreign_agency"):
+            raise HTTPException(400, "This plan is available for foreign agency accounts only")
+        desc = "Unlimited listings on finderdom.pl/zagranica for 30 days (price in PLN, approx. EUR 10.50)."
 
     def create():
         return stripe.checkout.Session.create(
@@ -3467,7 +3472,7 @@ async def create_checkout(body: CheckoutRequest, user: dict = Depends(current_us
                     "currency": "pln",
                     "unit_amount": money_grosze(price_pln),
                     "product_data": {
-                        "name": f"FinderDom.pl — {PLAN_LABELS[body.plan]} (30 dni)",
+                        "name": f"FinderDom.pl — {PLAN_LABELS[body.plan]} ({'30 days' if abroad else '30 dni'})",
                         "description": desc,
                     },
                 },
@@ -3476,9 +3481,9 @@ async def create_checkout(body: CheckoutRequest, user: dict = Depends(current_us
             customer_email=user["email"],
             billing_address_collection="required",
             metadata={"user_id": str(user["_id"]), "plan": body.plan, "promo": "1" if promo else "0"},
-            success_url=f"{DOMAIN}/platnosc-sukces?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{DOMAIN}/platnosc-anulowana",
-            locale="pl",
+            success_url=f"{DOMAIN}/en/agency?session_id={{CHECKOUT_SESSION_ID}}" if abroad else f"{DOMAIN}/platnosc-sukces?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url=f"{DOMAIN}/en/agency?cancelled=1" if abroad else f"{DOMAIN}/platnosc-anulowana",
+            locale="en" if abroad else "pl",
             adaptive_pricing={"enabled": False},
         )
 

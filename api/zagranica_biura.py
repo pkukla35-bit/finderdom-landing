@@ -2,7 +2,8 @@
 🌍 Foreign agencies — zagraniczne biura dodają oferty do /zagranica (28.11.2026). Rejestrowane z api/index.py przez register(app, ctx).
 
 Konto biura: zwykły użytkownik (users) z polem foreign_agency = {company, country, website, phone, status: pending|approved|blocked}, lang="en",
-account_type="personal" (bez NIP), tier free. Logowanie przez /api/auth/login. Na start ZA DARMO, limit MAX_ACTIVE ofert (aktywne + oczekujące).
+account_type="personal" (bez NIP). Logowanie przez /api/auth/login. FREE_LIMIT=5 ofert (aktywne + oczekujące) za darmo; plan Stripe
+"agency_abroad" (PLANS w index.py, 45 zł / 30 dni, tier=agency_abroad przez apply_payment) = bez limitu.
 Oferty: kolekcja listings_foreign, source="agency", external_id="fa<ObjectId>", status pending|active|hidden|rejected.
 Biuro pisze po angielsku → title/description = EN; title_pl/description_pl = tłumaczenie AI (przy zapisie). Publikacja po akceptacji admina.
 Zdjęcia: kolekcja photos (data URL JPEG ≤ 1280 px) jak w wlasciciele.py, URL /api/photo/<id>.
@@ -17,7 +18,8 @@ from bson import ObjectId
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-MAX_ACTIVE, MAX_PHOTOS = 20, 12
+FREE_LIMIT, MAX_PHOTOS = 5, 12          # 29.11: 5 ofert za darmo; plan agency_abroad (45 zł / 30 dni) = bez limitu
+PLAN_TIER, PLAN_PRICE_PLN = "agency_abroad", 45
 TYPES = ("mieszkanie", "dom", "dzialka", "lokal")
 TYPE_EN = {"mieszkanie": "Apartment", "dom": "House / villa", "dzialka": "Land / plot", "lokal": "Commercial"}
 TYPE_PL = {"mieszkanie": "Mieszkanie", "dom": "Dom", "dzialka": "Działka", "lokal": "Lokal"}
@@ -83,6 +85,11 @@ def register(app, ctx: Dict[str, Any]) -> None:
     require_admin, token_for, public_user, users_collection, clean_email, bcrypt = (
         ctx["require_admin"], ctx["token_for"], ctx["public_user"], ctx["users_collection"], ctx["clean_email"], ctx["bcrypt"])
     translate = ctx["translate"]   # async (text, target) -> Optional[str]
+    effective_tier_async = ctx["effective_tier_async"]
+
+    async def _limit(user: dict) -> Optional[int]:
+        """None = bez limitu (opłacony plan agency_abroad), inaczej FREE_LIMIT."""
+        return None if (await effective_tier_async(user)) == PLAN_TIER else FREE_LIMIT
 
     def _now():
         return datetime.now(timezone.utc)
@@ -164,7 +171,7 @@ def register(app, ctx: Dict[str, Any]) -> None:
         user["_id"] = res.inserted_id
         try:
             await send_email(to=email, subject="Welcome to FinderDom.pl — your agency account",
-                             html=mail_layout("Welcome to FinderDom.pl", f"Hi {escape(body.company)}, your agency account is ready. You can add up to {MAX_ACTIVE} listings free of charge.",
+                             html=mail_layout("Welcome to FinderDom.pl", f"Hi {escape(body.company)}, your agency account is ready. You can add up to {FREE_LIMIT} listings free of charge; unlimited listings cost PLN {PLAN_PRICE_PLN} / month.",
                                               ["Add listings in English — we translate them into Polish automatically", "Each listing is reviewed by our team before it goes live (usually within 24 h)",
                                                "Polish buyers see your listings at finderdom.pl/zagranica with prices in PLN"], "Add your first listing", f"{DOMAIN}/en/agency"))
             for adm in ADMIN_EMAILS:
@@ -189,7 +196,10 @@ def register(app, ctx: Dict[str, Any]) -> None:
             return {"agency": None}
         db = database(); uid = str(user["_id"])
         counts = {s: await db.listings_foreign.count_documents({"source": "agency", "owner_id": uid, "status": s}) for s in ("pending", "active", "hidden", "rejected")}
-        return {"agency": _pub_agency(user), "counts": counts, "limit": MAX_ACTIVE, "email": user.get("email"),
+        lim = await _limit(user)
+        exp = user.get("expires_at")
+        return {"agency": _pub_agency(user), "counts": counts, "limit": lim, "free_limit": FREE_LIMIT, "email": user.get("email"),
+                "plan": {"tier": PLAN_TIER, "active": lim is None, "price_pln": PLAN_PRICE_PLN, "expires_at": _iso(exp) if isinstance(exp, datetime) and lim is None else None},
                 "countries": [{"code": k, "name_en": v[1], "name_pl": v[0], "flag": v[2]} for k, v in COUNTRIES.items()], "currencies": list(CURRENCIES)}
 
     @app.get("/api/zagranica/countries")
@@ -240,8 +250,9 @@ def register(app, ctx: Dict[str, Any]) -> None:
     @app.post("/api/zagranica/agency/listings", status_code=201)
     async def agency_create(body: AgencyListingIn, user: dict = Depends(current_user)):
         fa = _agency(user); db = database(); uid = str(user["_id"])
-        if await db.listings_foreign.count_documents({"source": "agency", "owner_id": uid, "status": {"$in": ["pending", "active"]}}) >= MAX_ACTIVE:
-            raise HTTPException(400, f"Limit of {MAX_ACTIVE} active listings per agency reached")
+        lim = await _limit(user)
+        if lim is not None and await db.listings_foreign.count_documents({"source": "agency", "owner_id": uid, "status": {"$in": ["pending", "active"]}}) >= lim:
+            raise HTTPException(402, f"Free plan allows {lim} active listings. Upgrade to unlimited listings for PLN {PLAN_PRICE_PLN} / month.")
         oid = ObjectId(); now = _now()
         doc = {**await _build(body, user, fa), "_id": oid, "external_id": f"fa{oid}", "owner_id": uid, "image": None, "images": [], "has_image": False,
                "added_at": _iso(now), "posted_at": _iso(now), "created_at": now}
@@ -282,6 +293,9 @@ def register(app, ctx: Dict[str, Any]) -> None:
             await db.listings_foreign.update_one({"_id": doc["_id"]}, {"$set": {"status": "hidden", "updated_at": _now()}})
             return {"ok": True, "status": "hidden"}
         if action == "show":
+            lim = await _limit(user)
+            if lim is not None and await db.listings_foreign.count_documents({"source": "agency", "owner_id": str(user["_id"]), "status": {"$in": ["pending", "active"]}}) >= lim:
+                raise HTTPException(402, f"Free plan allows {lim} active listings. Upgrade to unlimited listings for PLN {PLAN_PRICE_PLN} / month.")
             st = "active" if doc.get("approved_at") else "pending"
             await db.listings_foreign.update_one({"_id": doc["_id"]}, {"$set": {"status": st, "updated_at": _now()}})
             return {"ok": True, "status": st}

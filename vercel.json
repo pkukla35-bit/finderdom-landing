@@ -29,15 +29,15 @@
   "rewrites": [
     {
       "source": "/en",
-      "destination": "/zagranica.html"
+      "destination": "/zagranica"
     },
     {
       "source": "/en/property",
-      "destination": "/en-property.html"
+      "destination": "/en-property"
     },
     {
       "source": "/en/agency",
-      "destination": "/en-agency.html"
+      "destination": "/en-agency"
     },
     {
       "source": "/api/zagranica/:path*",
@@ -257,7 +257,7 @@
     },
     {
       "source": "/pomoc/wycena",
-      "destination": "/pomoc-wycena.html"
+      "destination": "/pomoc-wycena"
     },
     {
       "source": "/pomoc/plany",

@@ -9,7 +9,7 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable, Dict, List, Optional
 
 try:
@@ -17,7 +17,7 @@ try:
 except Exception:  # pragma: no cover
     _creq = None
 
-MAX_IMAGES = 12
+MAX_IMAGES = 20   # 28.11: było 12 — biura dają 15–20 zdjęć (szybko.pl), pokazujemy całą galerię
 _SESSION = None
 _H = {"Accept-Language": "pl-PL,pl;q=0.9", "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
 
@@ -158,9 +158,28 @@ EXTRACTORS: Dict[str, Callable[[str], List[str]]] = {
     "domy": _generic,
     "klikmapa": lambda h: _dedupe(re.findall(r'(https://cdn\d*\.beldom\.pl/imgs/[^"&\s]+?_800\.jpg)', h.replace("&quot;", '"'))) or _generic(h),
     "domplace": lambda h: _dedupe(re.findall(r'(https://domplace\.pl/uploads/listings/\d+/[A-Za-z0-9-]+\.(?:webp|jpg|jpeg|png))', h.replace("\\u002F", "/").replace("\\/", "/"))) or _generic(h),
-    "szybko": lambda h: _dedupe(re.findall(r'(https://mediaproxy\.szybko\.pl/1180x600/photo/asset/[^"\s]+)', h)) or _generic(h),
+    "szybko": lambda h: _szybko(h),
     "mojelokum": lambda h: _dedupe(["https://www.mojelokum.pl" + u for u in re.findall(r'(/ib/big/\d+/[^"\s]+\.(?:jpg|jpeg|png|webp))', h, re.I)]) or _generic(h),
 }
+
+
+def _szybko(html: str) -> List[str]:
+    """szybko.pl: galeria = mediaproxy …/photo/asset/AAA/BBB/CCC/<plik> w kilku rozmiarach (1180x600 slajdy, 800x600 og:image, 210x140 miniatury).
+    Bierzemy WSZYSTKIE pliki oferty (po id assetu z og:image), najlepszy dostępny rozmiar każdego; podobne oferty (inny asset) pomijamy."""
+    all_ = re.findall(r'(https://mediaproxy\.szybko\.pl/((?:fit-in/)?\d+x\d+)/photo/asset/(\d{3}/\d{3}/\d{3})/([^"\s?]+)[^"\s]*)', html)
+    if not all_:
+        return _generic(html)
+    og = re.search(r'property="og:image" content="https://mediaproxy\.szybko\.pl/[^"]*?/photo/asset/(\d{3}/\d{3}/\d{3})/', html)
+    aid = og.group(1) if og else max({a for _, _, a, _ in all_}, key=lambda x: sum(1 for t in all_ if t[2] == x))
+    rank = {"1180x600": 0, "fit-in/1280x1280": 1, "800x600": 2, "375x284": 3, "210x140": 4}
+    best: Dict[str, tuple] = {}
+    order: List[str] = []
+    for url, size, a, f in all_:
+        if a != aid: continue
+        r = rank.get(size, 9)
+        if f not in best: order.append(f)
+        if f not in best or r < best[f][0]: best[f] = (r, url)
+    return [best[f][1] for f in order][:MAX_IMAGES]
 
 
 def _dedupe(urls):
@@ -195,9 +214,14 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
     delay = float(os.environ.get("PORTAL_GALLERY_DELAY", "0.3"))
     if limit <= 0:
         return {}
-    q = {"source": portal, "is_stale": {"$ne": True}, "url": {"$regex": "^https?://"}, "gallery_checked_at": {"$exists": False},
-         "$or": [{"images": {"$exists": False}}, {"images.1": {"$exists": False}}]}
-    docs = list(coll.find(q, {"_id": 1, "url": 1}).sort("added_at", -1).limit(limit))
+    # 28.11: ponawiamy do 3× (co ≥ 12 h) — wcześniej jedna nieudana próba (portal oddał stronę bez galerii / blokadę z kodem 200)
+    # blokowała ofertę na zawsze z 1 zdjęciem (szybko.pl: 197 z 359 ofert).
+    retry_before = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat()
+    q = {"source": portal, "is_stale": {"$ne": True}, "url": {"$regex": "^https?://"},
+         "$and": [{"$or": [{"images": {"$exists": False}}, {"images.1": {"$exists": False}}]},
+                  {"$or": [{"gallery_tries": {"$exists": False}},                                            # nigdy / stara logika (1 próba) → od razu
+                           {"gallery_tries": {"$lt": 3}, "gallery_checked_at": {"$lt": retry_before}}]}]}      # 2. i 3. próba po ≥ 12 h
+    docs = list(coll.find(q, {"_id": 1, "url": 1, "image": 1, "gallery_tries": 1}).sort("added_at", -1).limit(limit))
     if not docs:
         return {"checked": 0}
     now = datetime.now(timezone.utc)
@@ -221,11 +245,15 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
         if r.status_code != 200:
             st["failed"] += 1; continue
         imgs = extract_gallery(portal, r.text)
-        upd = {"gallery_checked_at": now.isoformat()}
+        upd = {"gallery_checked_at": now.isoformat(), "gallery_tries": int(d.get("gallery_tries") or 0) + 1}
         if len(imgs) > 1:
             upd["images"] = imgs
             upd["image"] = imgs[0] if not d.get("image") else d.get("image")
+            upd["gallery_tries"] = 3   # gotowe — nie ponawiamy
             st["galleries"] += 1
+        elif len(r.text) < 15000:
+            st["blocked"] += 1; time.sleep(2)   # strona-zaślepka (200, ale bez treści) — nie liczymy jako próby
+            continue
         coll.update_one({"_id": d["_id"]}, {"$set": upd})
         if delay:
             time.sleep(delay)

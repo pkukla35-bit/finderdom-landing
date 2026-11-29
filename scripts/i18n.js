@@ -1,12 +1,12 @@
 /* FinderDom — minimalne i18n (PL/EN) dla stron zagranicznych: /zagranica (/en), /en/property, /en/agency.
    Język: ?lang=en|pl → localStorage fd_lang → ścieżka /en → domyślnie pl. Teksty: data-i18n (textContent), data-i18n-ph (placeholder), data-i18n-html. */
 window.FD_I18N = (function () {
+  // Język wynika z adresu: ?lang=  →  /en…  →  pl. (29.11: localStorage NIE nadpisuje adresu — /zagranica zawsze po polsku,
+  // /en po angielsku; fd_lang zapisujemy tylko po to, by /oferta wiedziała, dokąd przekierować oferty zagraniczne.)
   const p = new URLSearchParams(location.search);
   let lang = p.get('lang');
-  if (lang !== 'en' && lang !== 'pl') lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : null;
-  try {
-    if (lang) localStorage.setItem('fd_lang', lang); else lang = localStorage.getItem('fd_lang') || 'pl';
-  } catch (e) { lang = lang || 'pl'; }
+  if (lang !== 'en' && lang !== 'pl') lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : 'pl';
+  try { localStorage.setItem('fd_lang', lang); } catch (e) {}
   const dict = { pl: {}, en: {} };
   function t(key, vars) {
     let s = dict[lang][key]; if (s == null) s = dict.pl[key]; if (s == null) s = key;
@@ -22,15 +22,21 @@ window.FD_I18N = (function () {
     root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
     if (lang === 'en') root.querySelectorAll('[data-href-en]').forEach(el => { el.href = el.dataset.hrefEn; });
   }
-  function url(l) { const u = new URL(location.href); u.searchParams.set('lang', l); return u.pathname + u.search; }
+  function url(l) {
+    const u = new URL(location.href); u.searchParams.delete('lang');
+    if (u.pathname === '/zagranica' || u.pathname === '/en') { u.pathname = l === 'en' ? '/en' : '/zagranica'; }   // lista: czyste adresy PL/EN
+    else u.searchParams.set('lang', l);
+    return u.pathname + u.search;
+  }
   function switcher(container) {
     const el = container || document.querySelector('.nav-links');
     if (!el) return;
-    const a = document.createElement('a');
-    a.id = 'langSwitch'; a.href = url(lang === 'en' ? 'pl' : 'en');
-    a.textContent = lang === 'en' ? '🇵🇱 Polski' : '🇬🇧 English';
-    a.style.cssText = 'border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;font-size:13px';
-    el.appendChild(a);
+    const w = document.createElement('span');
+    w.id = 'langSwitch';
+    w.style.cssText = 'display:inline-flex;border:1px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden;font-size:13px;margin-left:4px';
+    w.innerHTML = [['pl', '🇵🇱 Polski'], ['en', '🇬🇧 English']].map(([l, txt]) =>
+      `<a href="${url(l)}" data-lang="${l}" style="padding:6px 10px;text-decoration:none;font-weight:700;${l === lang ? 'background:#FFB800;color:#0B1836' : 'color:#c5d0e6'}">${txt}</a>`).join('');
+    el.appendChild(w);
   }
   const fmt = {
     money(v, cur) { if (v == null) return '—'; const n = Math.round(v); return lang === 'en' ? ('PLN ' + n.toLocaleString('en-US')) : (n.toLocaleString('pl-PL') + ' zł'); },

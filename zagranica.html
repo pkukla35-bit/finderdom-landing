@@ -192,6 +192,7 @@ gtag('set', 'url_passthrough', false);
       <a href="/zagranica" class="active" data-i18n="nav.abroad">🌍 Zagranica</a>
       <a href="/pomoc" data-i18n="nav.help">💬 Pomoc</a>
       <a href="/en/agency" data-i18n="nav.agency" title="For foreign real-estate agencies">🏢 For agencies</a>
+      <a href="/en" data-i18n="nav.en" style="color:#FFB800" title="English version">🇬🇧 English</a>
     </div>
       <span id="authWidget"></span>
   </div>
@@ -247,7 +248,7 @@ gtag('set', 'url_passthrough', false);
 
 <script>
 FD_I18N.add({pl:{}, en:{
-  'nav.abroad':'🌍 Abroad','nav.help':'💬 Help','nav.agency':'🏢 For agencies','nav.search':'🇵🇱 Search Poland','nav.val':'💰 Valuation (PL)','nav.priv':'🏠 For individuals (PL)','nav.biura':'🏢 For Polish agencies','nav.owners':'📣 Sell / Wanted (PL)',
+  'nav.abroad':'🌍 Abroad','nav.help':'💬 Help','nav.agency':'🏢 For agencies','nav.en':'🇵🇱 Polski','nav.search':'🇵🇱 Search Poland','nav.val':'💰 Valuation (PL)','nav.priv':'🏠 For individuals (PL)','nav.biura':'🏢 For Polish agencies','nav.owners':'📣 Sell / Wanted (PL)',
   'hero.eyebrow':'🌍 Properties abroad','hero.h1':'Spain, Italy, USA, Portugal — <span>one search</span>, prices in PLN and EUR','hero.lead':'Apartments, houses, plots and commercial property for sale and rent. Listings from international portals and local agencies side by side, with photos and prices in PLN. Pick a country, then a city.',
   'f.all':'All','f.sale':'For sale','f.rent':'For rent','f.anyType':'Any type','t.mieszkanie2':'Apartment','t.dom2':'House / villa','t.dzialka':'Land / plot','t.lokal2':'Commercial','f.city':'City (e.g. Alicante, Lisbon, Miami)','f.priceTo':'Max price (PLN)','s.newest':'Newest','s.cheap':'Cheapest','s.exp':'Most expensive','s.pm2':'Lowest price / m²','f.go':'Filter','more':'Show more',
   'roi.p':'<b>Looking for a home abroad?</b> Listings are imported every 30 minutes and prices converted to PLN at the current NBP rate. Create a free account to save favourites and get price alerts.','roi.cta':'List your properties (agencies) →','roi.note':'Sources: realting.com, green-acres (ES/IT/PT) and local agencies — only listings with photos.',
@@ -257,6 +258,7 @@ FD_I18N.add({pl:{}, en:{
   'foot.home':'Home','foot.search':'Search (Poland)','foot.owners':'For owners','foot.terms':'Terms','foot.privacy':'Privacy','foot.contact':'Contact'
 }});
 FD_I18N.apply(); FD_I18N.switcher();
+if (FD_I18N.isEn) { const a=document.querySelector('[data-i18n="nav.en"]'); if(a) a.href='/zagranica'; }
 const L = FD_I18N.lang, T = FD_I18N.t, EN = FD_I18N.isEn;
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function money(v){ return FD_I18N.fmt.money(v); }

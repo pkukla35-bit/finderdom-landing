@@ -293,5 +293,7 @@
   <url><loc>https://www.finderdom.pl/dodaj-ogloszenie</loc><lastmod>2026-11-27</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.finderdom.pl/poszukiwania</loc><lastmod>2026-11-27</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.finderdom.pl/zagranica</loc><lastmod>2026-11-28</lastmod><changefreq>hourly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.finderdom.pl/en</loc><lastmod>2026-11-28</lastmod><changefreq>hourly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.finderdom.pl/en/agency</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.finderdom.pl/ogloszenia-wlascicieli</loc><lastmod>2026-11-27</lastmod><changefreq>hourly</changefreq><priority>0.8</priority></url>
 </urlset>

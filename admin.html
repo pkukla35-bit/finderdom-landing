@@ -171,6 +171,12 @@
     <div class="table-wrap"><table><thead><tr><th>Kiedy</th><th>Kto</th><th>Szuka</th><th>Gdzie</th><th>Budżet</th><th>Kryteria</th><th>Status</th><th></th></tr></thead><tbody id="wlWanted"></tbody></table></div>
     <div class="section-title" style="margin-top:20px;font-size:15px">🏠 Ogłoszenia właścicieli (najnowsze)</div>
     <div class="table-wrap"><table><thead><tr><th>Kiedy</th><th>Właściciel</th><th>Ogłoszenie</th><th>Cena</th><th>Dane</th><th>Zdjęć</th><th>Status</th><th></th></tr></thead><tbody id="wlListings"></tbody></table></div>
+    <div class="section-title" style="margin-top:28px">🌍 Biura zagraniczne — <span style="color:#8ba3d4;font-weight:600;font-size:13px">oferty dodane ręcznie, publikacja po akceptacji</span> <a href="/en/agency" target="_blank" style="font-size:12px;color:#FFB800;margin-left:8px">strona dla biur ↗</a> <a href="/en" target="_blank" style="font-size:12px;color:#FFB800;margin-left:8px">/en ↗</a></div>
+    <div class="stats-grid" id="zbCards"></div>
+    <div class="section-title" style="margin-top:20px;font-size:15px">📝 Oferty biur (do akceptacji najpierw)</div>
+    <div class="table-wrap"><table><thead><tr><th>Kiedy</th><th>Biuro</th><th>Oferta</th><th>Cena</th><th>Dane</th><th>Zdjęć</th><th>Status</th><th></th></tr></thead><tbody id="zbListings"></tbody></table></div>
+    <div class="section-title" style="margin-top:20px;font-size:15px">🏢 Konta biur zagranicznych</div>
+    <div class="table-wrap"><table><thead><tr><th>Kiedy</th><th>Biuro</th><th>Kraj</th><th>Kontakt</th><th>Ofert</th><th>Status</th><th></th></tr></thead><tbody id="zbAgencies"></tbody></table></div>
     <div class="section-title" style="margin-top:28px">⭐ Oferty z alertem wyłączności (biura)</div>
     <div class="table-wrap"><table><thead><tr><th>Biuro (e-mail)</th><th>Oferta</th><th>Cena</th><th>Ogłoszeń</th><th>Pośredników</th><th>Ceny kopii</th><th>Biura</th><th>Alerty</th></tr></thead><tbody id="featExcl"></tbody></table></div>
     <div class="section-title" style="margin-top:28px">🔔 Obserwowane ceny (klienci)</div>
@@ -396,6 +402,7 @@ function initTabs(){
 
 async function loadFeatures(){
   loadWlasciciele();
+  loadZagranicaBiura();
   const pln = n => (n == null ? '—' : Number(n).toLocaleString('pl-PL') + ' zł');
   const when = iso => iso ? escapeHtml(iso.slice(0,16).replace('T',' ')) : '—';
   try {
@@ -440,6 +447,42 @@ async function loadWlasciciele(){
       <td>${l.status === 'active' ? '<span style="color:#4ade80">aktywne</span>' : '<span style="color:#f87171">' + escapeHtml(l.status || '') + '</span>'}<br><small style="color:#8ba3d4">do ${when(l.expires_at).slice(0,10)}</small></td>
       <td><button class="refresh-btn" style="padding:3px 8px;font-size:11px" onclick="wlToggle('listing','${escapeHtml(l.id)}')">${l.status === 'active' ? 'ukryj' : 'pokaż'}</button></td></tr>`).join('') || '<tr><td colspan="8" style="color:#8ba3d4">Nikt jeszcze nie dodał ogłoszenia.</td></tr>';
   } catch (e) { document.getElementById('wlCards').innerHTML = '<div class="card"><div class="card-sub">Błąd: ' + escapeHtml(e.message || String(e)) + '</div></div>'; }
+}
+async function loadZagranicaBiura(){
+  const pln = n => (n == null ? '—' : Number(n).toLocaleString('pl-PL') + ' zł');
+  const when = iso => iso ? escapeHtml(String(iso).slice(0,16).replace('T',' ')) : '—';
+  const ST = {active:'<span style="color:#4ade80">aktywna</span>',pending:'<span style="color:#FFB800">⏳ do akceptacji</span>',hidden:'<span style="color:#8ba3d4">ukryta</span>',rejected:'<span style="color:#f87171">odrzucona</span>'};
+  try {
+    const d = await api('/admin/zagranica/agencies');
+    document.getElementById('zbCards').innerHTML = `
+      <div class="card"><div class="card-title">⏳ Oferty do akceptacji</div><div class="card-value amber">${d.pending}</div><div class="card-sub">publikacja po Twoim OK</div></div>
+      <div class="card"><div class="card-title">🌍 Oferty biur aktywne</div><div class="card-value">${d.active}</div><div class="card-sub">widoczne na /zagranica i /en</div></div>
+      <div class="card"><div class="card-title">🏢 Biura zagraniczne</div><div class="card-value">${d.agencies.length}</div><div class="card-sub">${d.agencies.filter(a => a.status === 'approved').length} zweryfikowanych · ${d.agencies.filter(a => a.status === 'pending').length} nowych · limit ${20} ofert/biuro, za darmo</div></div>`;
+    const items = d.listings.slice().sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+    document.getElementById('zbListings').innerHTML = items.map(l => `<tr style="${l.status === 'active' || l.status === 'pending' ? '' : 'opacity:.55'}">
+      <td>${when(l.created_at)}</td><td>${escapeHtml(l.agency_name || '')}<br><small style="color:#8ba3d4">${escapeHtml(l.agency_email || '')}<br>${escapeHtml(l.agency_phone || '')}</small></td>
+      <td><a href="/en/property?id=${encodeURIComponent(l.external_id)}&lang=pl" target="_blank" style="color:#FFB800">${escapeHtml(l.title_pl || l.title)}</a><br><small style="color:#8ba3d4">${escapeHtml(l.title)}<br>${l.country_flag || ''} ${escapeHtml(l.location || '')} · ${l.transaction_type === 'wynajem' ? 'wynajem' : 'sprzedaż'} · ${escapeHtml(l.type || '')}</small></td>
+      <td>${pln(l.price)}<br><small style="color:#8ba3d4">${Number(l.price_orig || 0).toLocaleString('pl-PL')} ${escapeHtml(l.currency_orig || '')}</small></td>
+      <td><small>${[l.area_m2 ? l.area_m2 + ' m²' : '', l.plot_area_m2 ? 'dz. ' + l.plot_area_m2 + ' m²' : '', l.rooms ? l.rooms + ' pok.' : '', l.bedrooms ? l.bedrooms + ' syp.' : ''].filter(Boolean).join(' · ') || '—'}</small></td>
+      <td>${l.photos}${l.photos === 0 ? ' <span title="bez zdjęć nie pokaże się na liście" style="color:#f87171">!</span>' : ''}</td>
+      <td>${ST[l.status] || escapeHtml(l.status || '')}</td>
+      <td style="white-space:nowrap">${l.status !== 'active' ? `<button class="refresh-btn" style="padding:3px 8px;font-size:11px;background:#166534" onclick="zbListing('${escapeHtml(l.external_id)}','approve')">✓ akceptuj</button> ` : ''}${l.status !== 'rejected' ? `<button class="refresh-btn" style="padding:3px 8px;font-size:11px" onclick="zbListing('${escapeHtml(l.external_id)}','reject')">odrzuć</button> ` : ''}${l.status === 'active' ? `<button class="refresh-btn" style="padding:3px 8px;font-size:11px" onclick="zbListing('${escapeHtml(l.external_id)}','hide')">ukryj</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" style="color:#8ba3d4">Żadne biuro zagraniczne nie dodało jeszcze oferty.</td></tr>';
+    document.getElementById('zbAgencies').innerHTML = d.agencies.map(a => `<tr>
+      <td>${when(a.created_at)}</td><td><b>${escapeHtml(a.company || '')}</b>${a.website ? `<br><a href="${escapeHtml(a.website)}" target="_blank" style="font-size:12px;color:#FFB800">${escapeHtml(a.website)}</a>` : ''}</td>
+      <td>${a.country_flag || ''} ${escapeHtml(a.country_name_en || a.country || '')}</td><td><small>${escapeHtml(a.email || '')}<br>${escapeHtml(a.phone || '')}${a.contact_name ? '<br>' + escapeHtml(a.contact_name) : ''}</small></td>
+      <td>${a.listings}</td><td>${a.status === 'approved' ? '<span style="color:#4ade80">zweryfikowane</span>' : a.status === 'blocked' ? '<span style="color:#f87171">zablokowane</span>' : '<span style="color:#FFB800">nowe</span>'}</td>
+      <td style="white-space:nowrap">${a.status !== 'approved' ? `<button class="refresh-btn" style="padding:3px 8px;font-size:11px;background:#166534" onclick="zbAgency('${a.id}','approve')">✓ zweryfikuj</button> ` : ''}${a.status !== 'blocked' ? `<button class="refresh-btn" style="padding:3px 8px;font-size:11px" onclick="zbAgency('${a.id}','block')">zablokuj</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" style="color:#8ba3d4">Brak kont biur zagranicznych.</td></tr>';
+  } catch (e) { document.getElementById('zbCards').innerHTML = '<div class="card"><div class="card-sub">Błąd: ' + escapeHtml(e.message || String(e)) + '</div></div>'; }
+}
+async function zbListing(id, action){
+  if (action !== 'approve' && !confirm(action === 'reject' ? 'Odrzucić ofertę? Biuro dostanie e-mail z prośbą o poprawki.' : 'Ukryć ofertę z /zagranica?')) return;
+  try { const r = await fetch(API_BASE + '/admin/zagranica/listing/' + encodeURIComponent(id) + '/' + action, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } }); if (!r.ok) throw new Error('HTTP ' + r.status); loadZagranicaBiura(); }
+  catch (e) { alert('Błąd: ' + e.message); }
+}
+async function zbAgency(id, action){
+  if (action === 'block' && !confirm('Zablokować biuro? Wszystkie jego oferty zostaną ukryte.')) return;
+  try { const r = await fetch(API_BASE + '/admin/zagranica/agency/' + encodeURIComponent(id) + '/' + action, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } }); if (!r.ok) throw new Error('HTTP ' + r.status); loadZagranicaBiura(); }
+  catch (e) { alert('Błąd: ' + e.message); }
 }
 async function wlToggle(kind, id){
   if (!confirm(kind === 'wanted' ? 'Przełączyć aktywność tego poszukiwania (i jego alert e-mail)?' : 'Przełączyć widoczność tego ogłoszenia w wyszukiwarce?')) return;

@@ -25,6 +25,11 @@ gtag('set', 'url_passthrough', false);
 <link rel="preconnect" href="https://ireland.apollo.olxcdn.com" crossorigin>
 <link rel="preconnect" href="https://img1.staticmorizon.com.pl" crossorigin>
 
+<script>
+/* 🌍 oferty biur zagranicznych (fa…) mają własną stronę (PL/EN); oferty importowane (rt-/ga-) — po angielsku, gdy użytkownik wybrał English na /zagranica */
+(function(){ try { const id=new URLSearchParams(location.search).get('id')||''; const en=localStorage.getItem('fd_lang')==='en';
+  if(/^fa[0-9a-f]{24}$/.test(id) || (en && /^(rt|ga|ld)-/.test(id))) location.replace('/en/property?id='+encodeURIComponent(id)+(en?'&lang=en':'&lang=pl')); } catch(e){} })();
+</script>
 <!-- GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8BX5DVXPDV"></script>
 <script>

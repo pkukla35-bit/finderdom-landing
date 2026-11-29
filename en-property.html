@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property abroad | FinderDom.pl</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/scripts/i18n.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0B1836;color:#e6e9f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.6}
+  a{color:#FFB800}
+  .topnav{background:rgba(11,24,54,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.08);position:sticky;top:0;z-index:100;padding:14px 20px}
+  .nav-inner{max-width:1200px;margin:auto;display:flex;align-items:center;gap:24px}
+  .logo{font-size:18px;font-weight:900;color:#FFB800;text-decoration:none}
+  .nav-links{display:flex;gap:18px;align-items:center;flex:1;font-size:14px;flex-wrap:wrap}
+  .nav-links a{color:#c5d0e6;text-decoration:none;font-weight:600}
+  #authWidget{margin-left:auto;display:flex;gap:12px;align-items:center}
+  #authWidget a{color:#c5d0e6;text-decoration:none;font-weight:600;font-size:14px}
+  #authWidget .a-cta{background:linear-gradient(135deg,#FFB800,#FFA200);color:#0B1836 !important;padding:7px 14px;border-radius:8px;font-weight:800;font-size:13px}
+  main{max-width:1100px;margin:auto;padding:24px 20px 80px}
+  .crumbs{font-size:13px;color:#8ba3d4;margin-bottom:12px}
+  .crumbs a{color:#8ba3d4;text-decoration:none}
+  h1{font-size:clamp(22px,3.4vw,34px);font-weight:900;line-height:1.2;margin:0 0 6px}
+  .loc{color:#c5d0e6;font-size:15px;margin-bottom:16px}
+  .gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:220px 220px;gap:8px;border-radius:16px;overflow:hidden;background:#132247}
+  .gal img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+  .gal .main{grid-row:1/3}
+  .gal .cnt{position:relative}
+  .gal .cnt span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:8px;font-size:13px;font-weight:800}
+  .thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+  .thumbs img{width:96px;height:68px;object-fit:cover;border-radius:8px;opacity:.7;cursor:pointer;flex:0 0 auto}
+  .thumbs img.on{opacity:1;outline:2px solid #FFB800}
+  .cols{display:grid;grid-template-columns:1fr 340px;gap:24px;margin-top:24px}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}.gal{grid-template-columns:1fr;grid-template-rows:260px}.gal .side{display:none}}
+  .box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px}
+  .price{font-size:34px;font-weight:900;color:#FFB800;line-height:1.1}
+  .price small{display:block;font-size:14px;color:#8ba3d4;font-weight:700;margin-top:4px}
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+  .spec{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px}
+  .spec b{display:block;font-size:16px}
+  .spec span{font-size:12px;color:#8ba3d4;text-transform:uppercase;letter-spacing:1px}
+  .desc{white-space:pre-line;color:#dbe3f5;font-size:15px}
+  .btn{display:block;text-align:center;background:linear-gradient(135deg,#FFB800,#FFA200);color:#0B1836;padding:14px 18px;border-radius:12px;text-decoration:none;font-weight:900;font-size:15px;margin-top:12px}
+  .btn.sec{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+  .muted{color:#8ba3d4;font-size:13px}
+  .tag{display:inline-block;background:rgba(255,184,0,.12);border:1px solid rgba(255,184,0,.35);color:#FFB800;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-right:6px}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:200}
+  .lb img{max-width:95vw;max-height:90vh;object-fit:contain}
+  .lb button{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+  .lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer}
+  .lb .prev{left:14px}.lb .next{right:14px}
+  footer{max-width:1100px;margin:40px auto 24px;padding:24px 20px 0;border-top:1px solid rgba(255,255,255,0.08);color:#8ba3d4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+  footer a{color:#8ba3d4;text-decoration:none}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="nav-inner">
+  <a href="/" class="logo">🏠 FinderDom.pl</a>
+  <div class="nav-links"><a href="/en" data-i18n="nav.abroad">🌍 Abroad</a><a href="/szukaj" data-i18n="nav.pl">🇵🇱 Poland</a><a href="/en/agency" data-i18n="nav.agency">🏢 For agencies</a></div>
+  <span id="authWidget"></span>
+</div></nav>
+<main>
+  <div class="crumbs"><a href="/en" data-i18n="crumb.abroad">Properties abroad</a> › <span id="crumbCountry"></span></div>
+  <div id="wrap"><p class="muted" data-i18n="loading">Loading…</p></div>
+</main>
+<footer><div>© 2026 FinderDom.pl</div><a href="/regulamin" data-i18n="foot.terms">Terms</a><a href="/polityka-prywatnosci" data-i18n="foot.privacy">Privacy</a><a href="mailto:kontakt@finderdom.pl" data-i18n="foot.contact">Contact</a></footer>
+<div class="lb" id="lb"><button onclick="lbClose()">✕</button><button class="nav prev" onclick="lbStep(-1)">‹</button><img id="lbImg" alt=""><button class="nav next" onclick="lbStep(1)">›</button></div>
+
+<script>
+FD_I18N.add({
+  pl:{'nav.abroad':'🌍 Zagranica','nav.pl':'🇵🇱 Polska','nav.agency':'🏢 Dla biur zagranicznych','crumb.abroad':'Nieruchomości za granicą','loading':'Ładuję…','foot.terms':'Regulamin','foot.privacy':'Prywatność','foot.contact':'Kontakt',
+      'sale':'Sprzedaż','rent':'Wynajem','mo':'/mies.','t.mieszkanie':'Mieszkanie','t.dom':'Dom','t.dzialka':'Działka','t.lokal':'Lokal','area':'Powierzchnia','plot':'Działka','rooms':'Pokoje','bed':'Sypialnie','bath':'Łazienki','year':'Rok budowy','pm2':'Cena za m²',
+      'desc':'Opis','noDesc':'Brak opisu.','contact':'Kontakt do biura','loginToSee':'Zaloguj się, aby zobaczyć telefon i e-mail biura.','login':'Zaloguj się →','agencySite':'Strona biura ↗','origListing':'Oferta na stronie biura ↗','source':'Oferta z portalu','srcLocked':'Link do oferty źródłowej jest dostępny w planie Osobistym (25 zł) lub Firmowym.','plans':'Zobacz plany →','openSrc':'Otwórz ofertę źródłową ↗','notFound':'Nie znaleziono oferty.','back':'← Wróć do listy','photos':'zdjęć','agencyListing':'Oferta biura','added':'Dodano','call':'Zadzwoń','email':'Napisz e-mail','pending':'Ta oferta czeka na akceptację — widzi ją tylko biuro i administrator.'},
+  en:{'nav.abroad':'🌍 Abroad','nav.pl':'🇵🇱 Poland','nav.agency':'🏢 For agencies','crumb.abroad':'Properties abroad','loading':'Loading…','foot.terms':'Terms','foot.privacy':'Privacy','foot.contact':'Contact',
+      'sale':'For sale','rent':'For rent','mo':'/mo','t.mieszkanie':'Apartment','t.dom':'House','t.dzialka':'Plot','t.lokal':'Commercial','area':'Living area','plot':'Plot','rooms':'Rooms','bed':'Bedrooms','bath':'Bathrooms','year':'Built','pm2':'Price per m²',
+      'desc':'Description','noDesc':'No description.','contact':'Contact the agency','loginToSee':'Log in to see the agency phone and e-mail.','login':'Log in →','agencySite':'Agency website ↗','origListing':'Listing on the agency website ↗','source':'Listing from portal','srcLocked':'The link to the original listing is available with a Personal (PLN 25) or Business plan.','plans':'See plans →','openSrc':'Open original listing ↗','notFound':'Listing not found.','back':'← Back to list','photos':'photos','agencyListing':'Agency listing','added':'Added','call':'Call','email':'Send e-mail','pending':'This listing is awaiting approval — only the agency and admin can see it.'}
+});
+FD_I18N.apply(); FD_I18N.switcher();
+const T=FD_I18N.t, EN=FD_I18N.isEn;
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtArea(m2){ if(!m2) return ''; return m2>=10000 ? (Math.round(m2/100)/100)+' ha' : m2+' m²'; }
+let IMGS=[], IDX=0;
+function lbOpen(i){ IDX=i; document.getElementById('lbImg').src=IMGS[IDX]; document.getElementById('lb').style.display='flex'; }
+function lbClose(){ document.getElementById('lb').style.display='none'; }
+function lbStep(d){ IDX=(IDX+d+IMGS.length)%IMGS.length; document.getElementById('lbImg').src=IMGS[IDX]; }
+document.addEventListener('keydown',e=>{ if(document.getElementById('lb').style.display!=='flex') return; if(e.key==='Escape') lbClose(); if(e.key==='ArrowRight') lbStep(1); if(e.key==='ArrowLeft') lbStep(-1); });
+function setMain(i){ IDX=i; document.getElementById('mainImg').src=IMGS[i]; document.querySelectorAll('.thumbs img').forEach((im,k)=>im.classList.toggle('on',k===i)); }
+(async function(){
+  const id=new URLSearchParams(location.search).get('id')||'';
+  const token=(()=>{try{return localStorage.getItem('finderdom_token')}catch(e){return null}})();
+  const wrap=document.getElementById('wrap');
+  try{
+    const r=await fetch('/api/listing/'+encodeURIComponent(id)+'?lang='+FD_I18N.lang,{headers:token?{'Authorization':'Bearer '+token}:{}});
+    const d=await r.json(); if(!r.ok||!d.listing) throw new Error(T('notFound'));
+    const l=d.listing; IMGS=(l.images&&l.images.length?l.images:(l.image?[l.image]:[])).slice(0,30);
+    const TY={mieszkanie:T('t.mieszkanie'),dom:T('t.dom'),dzialka:T('t.dzialka'),lokal:T('t.lokal')};
+    const trans=l.transaction_type==='wynajem'?T('rent'):T('sale');
+    const size = l.type==='dzialka' ? fmtArea(l.plot_area_m2||l.area_m2) : (l.area_m2?l.area_m2+' m²':'');
+    const title = (l.source==='agency' ? l.title : [TY[l.type]||'', l.rooms?l.rooms+' '+(EN?'rooms':'pok.'):'', size].filter(Boolean).join(' · ') + ' — ' + (l.city?l.city+', ':'') + (l.country_name||''));
+    document.title = title + ' | FinderDom.pl';
+    document.getElementById('crumbCountry').textContent = (l.country_flag||'')+' '+(l.country_name||'')+(l.city?' › '+l.city:'');
+    const orig = l.currency_orig && l.currency_orig!=='PLN' ? ((l.currency_orig==='USD'?'$':l.currency_orig==='EUR'?'€':l.currency_orig+' ')+Math.round(l.price_orig||(l.currency_orig==='USD'?l.price_usd:l.price_eur)||0).toLocaleString('en-US')) : (l.price_eur?'€'+Math.round(l.price_eur).toLocaleString('en-US'):'');
+    const specs=[[T('area'),l.area_m2?l.area_m2+' m²':''],[T('plot'),fmtArea(l.plot_area_m2)],[T('rooms'),l.rooms],[T('bed'),l.bedrooms],[T('bath'),l.bathrooms],[T('year'),l.build_year],[T('pm2'),l.price_pm2?FD_I18N.fmt.money(l.price_pm2):'']].filter(x=>x[1]);
+    const gal = IMGS.length ? `<div class="gal"><img class="main" id="mainImg" src="${esc(IMGS[0])}" alt="" onclick="lbOpen(IDX)">${IMGS[1]?`<img class="side" src="${esc(IMGS[1])}" alt="" onclick="lbOpen(1)">`:''}${IMGS[2]?`<div class="side cnt"><img src="${esc(IMGS[2])}" alt="" onclick="lbOpen(2)"><span>📷 ${IMGS.length} ${T('photos')}</span></div>`:''}</div>${IMGS.length>1?`<div class="thumbs">${IMGS.map((u,i)=>`<img src="${esc(u)}" alt="" class="${i===0?'on':''}" onclick="setMain(${i})">`).join('')}</div>`:''}` : '';
+    let contact='';
+    if(l.source==='agency'){
+      contact = `<div class="box" style="margin-top:14px"><div class="muted" style="margin-bottom:6px">🏢 ${T('agencyListing')}</div><b style="font-size:17px">${esc(l.agency_name||'')}</b>` +
+        (l.contact_requires_login ? `<p class="muted">${T('loginToSee')}</p><a class="btn" href="/en/agency?next=${encodeURIComponent(location.pathname+location.search)}">${T('login')}</a>` :
+        `${l.agency_phone?`<a class="btn" href="tel:${esc(l.agency_phone)}">📞 ${esc(l.agency_phone)}</a>`:''}${l.agency_email?`<a class="btn sec" href="mailto:${esc(l.agency_email)}?subject=${encodeURIComponent('FinderDom: '+title)}">✉️ ${T('email')}</a>`:''}${l.agency_url?`<a class="btn sec" href="${esc(l.agency_url)}" target="_blank" rel="nofollow noopener">${T('origListing')}</a>`:''}${l.agency_website?`<p class="muted"><a href="${esc(l.agency_website)}" target="_blank" rel="nofollow noopener">${T('agencySite')}</a></p>`:''}`) + `</div>`;
+    } else {
+      contact = `<div class="box" style="margin-top:14px"><div class="muted" style="margin-bottom:6px">${T('source')}: <b>${({realting:'Realting',greenacres:'Green-Acres'})[l.source]||esc(l.source||'')}</b></div>` +
+        (d.locked ? `<p class="muted">${T('srcLocked')}</p><a class="btn sec" href="/dla-prywatnych">${T('plans')}</a>` : (l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="nofollow noopener">${T('openSrc')}</a>`:'')) + `</div>`;
+    }
+    wrap.innerHTML = `${l.status==='pending'?`<div class="box" style="border-color:rgba(255,184,0,.5);margin-bottom:12px">⏳ ${T('pending')}</div>`:''}
+      <div><span class="tag">${trans}</span><span class="tag">${TY[l.type]||esc(l.type||'')}</span><span class="tag">${l.country_flag||''} ${esc(l.country_name||'')}</span></div>
+      <h1>${esc(title)}</h1><div class="loc">📍 ${esc(l.location||l.city||'')}</div>
+      ${gal}
+      <div class="cols"><div>
+        <div class="specs">${specs.map(s=>`<div class="spec"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')}</div>
+        <div class="box"><h3 style="margin:0 0 10px">${T('desc')}</h3><div class="desc">${esc(l.description||T('noDesc'))}</div>${l.description_orig&&EN===false?'':''}</div>
+        <p class="muted" style="margin-top:14px">${T('added')}: ${esc(String(l.added_at||'').slice(0,10))} · ID ${esc(l.external_id)}</p>
+        <p><a href="/en" class="muted">${T('back')}</a></p>
+      </div><div>
+        <div class="box"><div class="price">${FD_I18N.fmt.money(l.price)}${l.transaction_type==='wynajem'?'<span style="font-size:16px"> '+T('mo')+'</span>':''}${orig?`<small>${esc(orig)}</small>`:''}</div>${l.price_pm2?`<div class="muted">${FD_I18N.fmt.money(l.price_pm2)}/m²</div>`:''}</div>
+        ${contact}
+      </div></div>`;
+  }catch(e){ wrap.innerHTML = `<div class="box"><b>${esc(e.message)}</b><p><a href="/en">${T('back')}</a></p></div>`; }
+})();
+(function(){ const el=document.getElementById('authWidget'); let token=null; try{token=localStorage.getItem('finderdom_token')}catch(e){}
+  el.innerHTML = token ? (EN?'<a href="/en/agency" class="a-cta">👤 My account</a>':'<a href="/konto" class="a-cta">👤 Moje konto</a>') : (EN?'<a href="/en/agency">Log in</a><a href="/en/agency#register" class="a-cta">Sign up</a>':'<a href="/logowanie">Zaloguj</a><a href="/rejestracja" class="a-cta">Zarejestruj</a>'); })();
+</script>
+</body>
+</html>

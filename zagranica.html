@@ -17,6 +17,11 @@ gtag('set', 'url_passthrough', false);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nieruchomości za granicą — Hiszpania, Włochy, USA, Portugalia | FinderDom.pl</title>
 <link rel="canonical" href="https://www.finderdom.pl/zagranica">
+<link rel="alternate" hreflang="pl" href="https://www.finderdom.pl/zagranica">
+<link rel="alternate" hreflang="en" href="https://www.finderdom.pl/en">
+<link rel="alternate" hreflang="x-default" href="https://www.finderdom.pl/zagranica">
+<script src="/scripts/i18n.js"></script>
+<script>if(FD_I18N.isEn){document.title='Property abroad — Spain, Italy, USA, Portugal | FinderDom.pl';}</script>
 <meta name="description" content="Mieszkania, domy, działki i lokale na sprzedaż i wynajem w Hiszpanii, Włoszech, USA i Portugalii — ceny w złotówkach, po polsku, podział na kraje i miasta. Jedyna polska wyszukiwarka z ofertami zagranicznymi.">
 <meta property="og:title" content="Nieruchomości za granicą — Hiszpania, Włochy, USA, Portugalia | FinderDom.pl">
 <meta property="og:description" content="Oferty zagraniczne z cenami w PLN i opisami po polsku — kraje, regiony, miasta.">
@@ -184,8 +189,9 @@ gtag('set', 'url_passthrough', false);
       <a href="/dla-prywatnych">🏠 Dla prywatnych</a>
       <a href="/dla-biur">🏢 Dla biur</a>
       <a href="/dla-wlascicieli">📣 Sprzedam / Poszukuję</a>
-      <a href="/zagranica" class="active">🌍 Zagranica</a>
-      <a href="/pomoc">💬 Pomoc</a>
+      <a href="/zagranica" class="active" data-i18n="nav.abroad">🌍 Zagranica</a>
+      <a href="/pomoc" data-i18n="nav.help">💬 Pomoc</a>
+      <a href="/en/agency" data-i18n="nav.agency" title="For foreign real-estate agencies">🏢 For agencies</a>
     </div>
       <span id="authWidget"></span>
   </div>
@@ -194,30 +200,35 @@ gtag('set', 'url_passthrough', false);
 <main>
 
 <section class="hero" style="margin-bottom:20px">
-  <div class="eyebrow">🌍 Nieruchomości za granicą</div>
-  <h1 style="font-size:clamp(26px,4vw,40px)">Hiszpania, Włochy, USA, Portugalia — <span>ceny w złotówkach</span>, opisy po polsku</h1>
-  <p class="lead">Mieszkania, domy, działki i lokale na sprzedaż i wynajem. Tego nie ma żadna polska wyszukiwarka: oferty zagraniczne obok polskich, w jednym koncie, z przeliczeniem na PLN. Wybierz kraj, potem miasto.</p>
+  <div class="eyebrow" data-i18n="hero.eyebrow">🌍 Nieruchomości za granicą</div>
+  <h1 style="font-size:clamp(26px,4vw,40px)" data-i18n-html="hero.h1">Hiszpania, Włochy, USA, Portugalia — <span>ceny w złotówkach</span>, opisy po polsku</h1>
+  <p class="lead" data-i18n="hero.lead">Mieszkania, domy, działki i lokale na sprzedaż i wynajem. Tego nie ma żadna polska wyszukiwarka: oferty zagraniczne obok polskich, w jednym koncie, z przeliczeniem na PLN. Wybierz kraj, potem miasto.</p>
   <div class="cnt" id="cnt"></div>
 </section>
 
 <div class="ctabs" id="ctabs"></div>
-<div class="seg" style="justify-content:center;margin-bottom:8px" id="fTrans"><button data-v="" class="on">Wszystkie</button><button data-v="sprzedaz">Sprzedaż</button><button data-v="wynajem">Wynajem</button></div>
+<div class="seg" style="justify-content:center;margin-bottom:8px" id="fTrans"><button data-v="" class="on" data-i18n="f.all">Wszystkie</button><button data-v="sprzedaz" data-i18n="f.sale">Sprzedaż</button><button data-v="wynajem" data-i18n="f.rent">Wynajem</button></div>
 <div class="row" style="max-width:860px;margin:0 auto 10px">
-  <div><select id="fType"><option value="">Każdy rodzaj</option><option value="mieszkanie">Mieszkanie / apartament</option><option value="dom">Dom / willa</option><option value="dzialka">Działka</option><option value="lokal">Lokal / komercyjne</option></select></div>
-  <div><input id="fCity" placeholder="Miasto (np. Alicante, Lizbona, Miami)"></div>
-  <div><input id="fPrice" type="number" min="0" step="10000" placeholder="Cena do (zł)"></div>
-  <div><select id="fSort"><option value="newest">Najnowsze</option><option value="price_asc">Najtańsze</option><option value="price_desc">Najdroższe</option><option value="pm2_asc">Najtaniej za m²</option></select></div>
-  <div><button class="btn sec" id="fGo" type="button" style="width:100%">Filtruj</button></div>
+  <div><select id="fType"><option value="" data-i18n="f.anyType">Każdy rodzaj</option><option value="mieszkanie" data-i18n="t.mieszkanie2">Mieszkanie / apartament</option><option value="dom" data-i18n="t.dom2">Dom / willa</option><option value="dzialka" data-i18n="t.dzialka">Działka</option><option value="lokal" data-i18n="t.lokal2">Lokal / komercyjne</option></select></div>
+  <div><input id="fCity" placeholder="Miasto (np. Alicante, Lizbona, Miami)" data-i18n-ph="f.city"></div>
+  <div><input id="fPrice" type="number" min="0" step="10000" placeholder="Cena do (zł)" data-i18n-ph="f.priceTo"></div>
+  <div><select id="fSort"><option value="newest" data-i18n="s.newest">Najnowsze</option><option value="price_asc" data-i18n="s.cheap">Najtańsze</option><option value="price_desc" data-i18n="s.exp">Najdroższe</option><option value="pm2_asc" data-i18n="s.pm2">Najtaniej za m²</option></select></div>
+  <div><button class="btn sec" id="fGo" type="button" style="width:100%" data-i18n="f.go">Filtruj</button></div>
 </div>
 <div class="cities" id="cities"></div>
 <p class="muted" id="count" style="text-align:center"></p>
 <div class="wgrid" id="list"></div>
-<div style="text-align:center"><button class="btn sec" id="more" type="button" style="display:none">Pokaż więcej</button></div>
+<div style="text-align:center"><button class="btn sec" id="more" type="button" style="display:none" data-i18n="more">Pokaż więcej</button></div>
 
 <div class="roi" style="margin-top:48px">
-  <p><b>Chcesz dostać e-mail, gdy pojawi się apartament w Alicante do 600 tys. zł?</b> Oferty zagraniczne importujemy co 30 minut — ceny przeliczamy na złotówki po bieżącym kursie. Kolejne kraje (Grecja, Cypr, Chorwacja, Turcja, Dubaj) dodamy, gdy zobaczymy zainteresowanie.</p>
-  <a class="cta-btn" href="/rejestracja">Załóż darmowe konto →</a>
-  <div class="note">Źródła: realting.com i green-acres (ES/IT/PT) — tylko oferty ze zdjęciami. Link do oferty źródłowej w planie Osobistym / Firmowym.</div>
+  <p data-i18n-html="roi.p"><b>Chcesz dostać e-mail, gdy pojawi się apartament w Alicante do 600 tys. zł?</b> Oferty zagraniczne importujemy co 30 minut — ceny przeliczamy na złotówki po bieżącym kursie. Kolejne kraje (Grecja, Cypr, Chorwacja, Turcja, Dubaj) dodamy, gdy zobaczymy zainteresowanie.</p>
+  <a class="cta-btn" href="/rejestracja" data-i18n="roi.cta" data-href-en="/en/agency">Załóż darmowe konto →</a>
+  <div class="note" data-i18n="roi.note">Źródła: realting.com i green-acres (ES/IT/PT) oraz biura zagraniczne — tylko oferty ze zdjęciami. Link do oferty źródłowej w planie Osobistym / Firmowym.</div>
+</div>
+
+<div class="roi" style="margin-top:18px;border-color:rgba(255,184,0,.4)">
+  <p data-i18n-html="ag.p"><b>🏢 Jesteś biurem nieruchomości za granicą?</b> Dodaj swoje oferty za darmo (do 20 aktywnych) — piszesz po angielsku, my tłumaczymy na polski i pokazujemy polskim kupującym z ceną w złotówkach. Publikacja po krótkiej weryfikacji.</p>
+  <a class="cta-btn outline" href="/en/agency" data-i18n="ag.cta">List your properties — free (English) →</a>
 </div>
 
 </main>
@@ -225,18 +236,30 @@ gtag('set', 'url_passthrough', false);
 <footer>
   <div>© 2026 FinderDom.pl</div>
   <div style="display:flex;flex-wrap:wrap;gap:16px">
-    <a href="/">Strona główna</a>
-    <a href="/szukaj">Wyszukiwarka</a>
-    <a href="/dla-wlascicieli">Dla właścicieli</a>
-    <a href="/regulamin">Regulamin</a>
-    <a href="/polityka-prywatnosci">Polityka prywatności</a>
-    <a href="mailto:kontakt@finderdom.pl">Kontakt</a>
+    <a href="/" data-i18n="foot.home">Strona główna</a>
+    <a href="/szukaj" data-i18n="foot.search">Wyszukiwarka</a>
+    <a href="/dla-wlascicieli" data-i18n="foot.owners">Dla właścicieli</a>
+    <a href="/regulamin" data-i18n="foot.terms">Regulamin</a>
+    <a href="/polityka-prywatnosci" data-i18n="foot.privacy">Polityka prywatności</a>
+    <a href="mailto:kontakt@finderdom.pl" data-i18n="foot.contact">Kontakt</a>
   </div>
 </footer>
 
 <script>
+FD_I18N.add({pl:{}, en:{
+  'nav.abroad':'🌍 Abroad','nav.help':'💬 Help','nav.agency':'🏢 For agencies',
+  'hero.eyebrow':'🌍 Properties abroad','hero.h1':'Spain, Italy, USA, Portugal — <span>one search</span>, prices in PLN and EUR','hero.lead':'Apartments, houses, plots and commercial property for sale and rent. Listings from international portals and local agencies side by side, with photos and prices in PLN. Pick a country, then a city.',
+  'f.all':'All','f.sale':'For sale','f.rent':'For rent','f.anyType':'Any type','t.mieszkanie2':'Apartment','t.dom2':'House / villa','t.dzialka':'Land / plot','t.lokal2':'Commercial','f.city':'City (e.g. Alicante, Lisbon, Miami)','f.priceTo':'Max price (PLN)','s.newest':'Newest','s.cheap':'Cheapest','s.exp':'Most expensive','s.pm2':'Lowest price / m²','f.go':'Filter','more':'Show more',
+  'roi.p':'<b>Looking for a home abroad?</b> Listings are imported every 30 minutes and prices converted to PLN at the current NBP rate. Create a free account to save favourites and get price alerts.','roi.cta':'List your properties (agencies) →','roi.note':'Sources: realting.com, green-acres (ES/IT/PT) and local agencies — only listings with photos.',
+  'ag.p':'<b>🏢 Are you a real-estate agency abroad?</b> List your properties for free (up to 20 active) — you write in English, we translate into Polish and show them to Polish buyers with prices in PLN. Listings go live after a short review.','ag.cta':'List your properties — free →',
+  'x.all':'🌍 All countries','x.loading':'Loading…','x.found':'Found: {n} listings','x.none':'No listings for these filters.','x.showAll':'Show all →','x.sale':'For sale','x.rent':'For rent','x.mo':'/mo','x.rooms':'rooms','x.bed':'bed','x.bath':'bath','x.owner':'· 👤 owner','x.photos':'Photos on the listing page','x.now':'just now','x.h':'{n} h ago','x.yday':'yesterday','x.d':'{n} days ago','x.agency':'Agency',
+  't.mieszkanie':'Apartment','t.dom':'House','t.dzialka1':'Plot','t.lokal':'Commercial','x.plot':'plot {a}',
+  'foot.home':'Home','foot.search':'Search (Poland)','foot.owners':'For owners','foot.terms':'Terms','foot.privacy':'Privacy','foot.contact':'Contact'
+}});
+FD_I18N.apply(); FD_I18N.switcher();
+const L = FD_I18N.lang, T = FD_I18N.t, EN = FD_I18N.isEn;
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function money(v){ return v==null?'—':Math.round(v).toLocaleString('pl-PL') + ' zł'; }
+function money(v){ return FD_I18N.fmt.money(v); }
 const F = {country:'', trans:'', type:'', city:'', price_to:'', sort:'newest', offset:0};
 let cached=[], COUNTRIES=[];
 (function(){ const p=new URLSearchParams(location.search); F.country=(p.get('kraj')||'').toUpperCase(); if(p.get('miasto')){F.city=p.get('miasto'); document.getElementById('fCity').value=F.city;} if(p.get('typ')){F.type=p.get('typ'); document.getElementById('fType').value=F.type;} if(p.get('transakcja')){F.trans=p.get('transakcja'); document.querySelectorAll('#fTrans button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.trans));} })();
@@ -247,19 +270,23 @@ document.getElementById('fType').onchange=()=>document.getElementById('fGo').cli
 document.getElementById('fCity').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('fGo').click(); });
 document.getElementById('fPrice').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('fGo').click(); });
 document.getElementById('more').onclick=()=>{F.offset+=30; load(true);};
-function ago(iso){ if(!iso) return ''; const h=Math.max(0,(Date.now()-new Date(iso).getTime())/36e5); if(h<1) return 'przed chwilą'; if(h<24) return Math.round(h)+' godz. temu'; const d=Math.round(h/24); return d===1?'wczoraj':d+' dni temu'; }
+function ago(iso){ if(!iso) return ''; const h=Math.max(0,(Date.now()-new Date(iso).getTime())/36e5); if(EN){ if(h<1) return T('x.now'); if(h<24) return T('x.h',{n:Math.round(h)}); const d=Math.round(h/24); return d===1?T('x.yday'):T('x.d',{n:d}); } if(h<1) return 'przed chwilą'; if(h<24) return Math.round(h)+' godz. temu'; const d=Math.round(h/24); return d===1?'wczoraj':d+' dni temu'; }
+function fmtArea(m2){ if(!m2) return ''; return m2>=10000 ? (Math.round(m2/100)/100)+' ha' : m2+' m²'; }
+function titleEn(l){ if(l.source==='agency' && l.title) return l.title; const TY={mieszkanie:'Apartment',dom:'House',dzialka:'Plot',lokal:'Commercial'}; const size = l.type==='dzialka' ? fmtArea(l.plot_area_m2||l.area_m2) : (l.area_m2 ? l.area_m2+' m²' : (l.plot_area_m2 ? T('x.plot',{a:fmtArea(l.plot_area_m2)}) : '')); return [TY[l.type]||'', l.rooms?l.rooms+' '+T('x.rooms'):'', size].filter(Boolean).join(' · ') + ' — ' + (l.city?l.city+', ':'') + (l.country_name||''); }
 function card(l){
-  const trans = l.transaction_type==='wynajem'?'Wynajem':'Sprzedaż';
-  const TY={mieszkanie:'Mieszkanie',dom:'Dom',dzialka:'Działka',lokal:'Lokal'};
-  const specs=[l.area_m2?l.area_m2+' m²':'', l.rooms?l.rooms+' pok.':'', l.bedrooms?l.bedrooms+' syp.':'', l.bathrooms?l.bathrooms+' łaz.':''].filter(Boolean).join(' · ');
+  const trans = l.transaction_type==='wynajem'?(EN?T('x.rent'):'Wynajem'):(EN?T('x.sale'):'Sprzedaż');
+  const TY=EN?{mieszkanie:'Apartment',dom:'House',dzialka:'Plot',lokal:'Commercial'}:{mieszkanie:'Mieszkanie',dom:'Dom',dzialka:'Działka',lokal:'Lokal'};
+  const specs=[l.area_m2?l.area_m2+' m²':'', l.rooms?l.rooms+(EN?' '+T('x.rooms'):' pok.'):'', l.bedrooms?l.bedrooms+(EN?' '+T('x.bed'):' syp.'):'', l.bathrooms?l.bathrooms+(EN?' '+T('x.bath'):' łaz.'):''].filter(Boolean).join(' · ');
+  const href = (EN?'/en/property?id=':'/oferta?id=')+encodeURIComponent(l.external_id);
+  const title = EN ? titleEn(l) : l.title;
   const orig = l.currency_orig==='USD' ? (l.price_usd?('$'+Math.round(l.price_usd).toLocaleString('en-US')):'') : (l.price_eur?('€'+Math.round(l.price_eur).toLocaleString('pl-PL')):'');
-  const ppm = l.price_pm2?`<small>${Math.round(l.price_pm2).toLocaleString('pl-PL')} zł/m²</small>`:'';
-  return `<a class="ocard" href="/oferta?id=${encodeURIComponent(l.external_id)}"><div class="img">${(l.image && l.has_image!==false)?`<img src="${esc(l.image)}" alt="" loading="lazy">`:`<div style="text-align:center;padding:12px;line-height:1.5"><div style="font-size:34px">${l.seller_type==='prywatna'?'👤':'🏠'}</div>Zdjęcia na stronie oferty<br><span style="font-size:11px;opacity:.7">(${esc(l.location||l.city||'')})</span></div>`}<span class="tag">${l.country_flag||''} ${esc(l.country_name||'')}${l.seller_type==='prywatna'?' · 👤 właściciel':''}</span><span class="tag ag">${trans} · ${TY[l.type]||esc(l.type||'')}</span></div>
-    <div class="b"><div class="p">${money(l.price)}${l.transaction_type==='wynajem'?'<small>/mies.</small>':''}${ppm}${orig?`<span class="eur">${orig}</span>`:''}</div><h4>${esc(l.title)}</h4><div class="d">📍 ${esc(l.location||l.city)}</div>${specs?`<div class="d">${esc(specs)}</div>`:''}${l.description?`<div class="desc">${esc(l.description.slice(0,220))}</div>`:''}<div class="m">${({realting:'Realting',greenacres:'Green-Acres',landelity:'Landelity · od właściciela'})[l.source]||esc(l.source||'')} · ${ago(l.added_at)}</div></div></a>`;
+  const ppm = l.price_pm2?`<small>${FD_I18N.fmt.num(Math.round(l.price_pm2))} ${EN?'PLN':'zł'}/m²</small>`:'';
+  return `<a class="ocard" href="${href}"><div class="img">${(l.image && l.has_image!==false)?`<img src="${esc(l.image)}" alt="" loading="lazy">`:`<div style="text-align:center;padding:12px;line-height:1.5"><div style="font-size:34px">${l.seller_type==='prywatna'?'👤':'🏠'}</div>${EN?T('x.photos'):'Zdjęcia na stronie oferty'}<br><span style="font-size:11px;opacity:.7">(${esc(l.location||l.city||'')})</span></div>`}<span class="tag">${l.country_flag||''} ${esc(l.country_name||'')}${l.seller_type==='prywatna'?(EN?' '+T('x.owner'):' · 👤 właściciel'):''}</span><span class="tag ag">${trans} · ${TY[l.type]||esc(l.type||'')}</span></div>
+    <div class="b"><div class="p">${money(l.price)}${l.transaction_type==='wynajem'?'<small>'+(EN?T('x.mo'):'/mies.')+'</small>':''}${ppm}${orig?`<span class="eur">${orig}</span>`:''}</div><h4>${esc(title)}</h4><div class="d">📍 ${esc(l.location||l.city)}</div>${specs?`<div class="d">${esc(specs)}</div>`:''}${l.description?`<div class="desc">${esc(l.description.slice(0,220))}</div>`:''}<div class="m">${l.source==='agency'?('🏢 '+esc(l.agency_name||T('x.agency'))):(({realting:'Realting',greenacres:'Green-Acres',landelity:'Landelity · od właściciela'})[l.source]||esc(l.source||''))} · ${ago(l.added_at)}</div></div></a>`;
 }
 function renderTabs(cs){
   COUNTRIES=cs;
-  document.getElementById('ctabs').innerHTML = `<button data-c="" class="${F.country?'':'on'}">🌍 Wszystkie kraje <small>${cs.reduce((a,c)=>a+c.n,0)}</small></button>` + cs.map(c=>`<button data-c="${c.code}" class="${F.country===c.code?'on':''}">${c.flag} ${esc(c.name)} <small>${c.n}</small></button>`).join('');
+  document.getElementById('ctabs').innerHTML = `<button data-c="" class="${F.country?'':'on'}">${EN?T('x.all'):'🌍 Wszystkie kraje'} <small>${cs.reduce((a,c)=>a+c.n,0)}</small></button>` + cs.map(c=>`<button data-c="${c.code}" class="${F.country===c.code?'on':''}">${c.flag} ${esc(c.name)} <small>${c.n}</small></button>`).join('');
   document.querySelectorAll('#ctabs button').forEach(b=>{ b.onclick=()=>{ F.country=b.dataset.c; F.city=''; document.getElementById('fCity').value=''; F.offset=0; history.replaceState(null,'',F.country?('?kraj='+F.country.toLowerCase()):location.pathname); load(); }; });
   document.getElementById('cnt').innerHTML = cs.map(c=>`<a href="?kraj=${c.code.toLowerCase()}"><b>${c.n}</b><span>${c.flag} ${esc(c.name)}</span></a>`).join('');
 }
@@ -269,12 +296,12 @@ function renderCities(cities){
   box.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ F.city = F.city.toLowerCase()===b.dataset.city.toLowerCase() ? '' : b.dataset.city; document.getElementById('fCity').value=F.city; F.offset=0; load(); }; });
 }
 async function load(append){
-  const q=new URLSearchParams(); if(F.country) q.set('country',F.country); if(F.trans) q.set('transaction',F.trans); if(F.type) q.set('type',F.type); if(F.city) q.set('city',F.city); if(F.price_to) q.set('price_to',F.price_to); q.set('sort',F.sort); q.set('offset',F.offset); q.set('limit',30);
-  document.getElementById('count').textContent = append ? document.getElementById('count').textContent : 'Ładuję…';
+  const q=new URLSearchParams(); q.set('lang',L); if(F.country) q.set('country',F.country); if(F.trans) q.set('transaction',F.trans); if(F.type) q.set('type',F.type); if(F.city) q.set('city',F.city); if(F.price_to) q.set('price_to',F.price_to); q.set('sort',F.sort); q.set('offset',F.offset); q.set('limit',30);
+  document.getElementById('count').textContent = append ? document.getElementById('count').textContent : (EN?T('x.loading'):'Ładuję…');
   try { const r=await fetch('/api/zagranica?'+q.toString()); const d=await r.json(); if(!r.ok) throw new Error(d.detail||('Błąd '+r.status));
     cached = append ? cached.concat(d.items) : d.items; if(!append) COUNTRIES=d.countries;
-    document.getElementById('list').innerHTML = cached.map(card).join('') || '<div class="muted" style="grid-column:1/-1;text-align:center;padding:30px 10px">Brak ofert dla tych filtrów. <a href="/zagranica">Pokaż wszystkie →</a></div>';
-    const n=d.total; document.getElementById('count').textContent = `Znaleziono: ${n.toLocaleString('pl-PL')} ofert${F.country?' · '+(COUNTRIES.find(c=>c.code===F.country)||{}).name:''}${F.city?' · '+F.city:''}`;
+    document.getElementById('list').innerHTML = cached.map(card).join('') || `<div class="muted" style="grid-column:1/-1;text-align:center;padding:30px 10px">${EN?T('x.none'):'Brak ofert dla tych filtrów.'} <a href="${EN?'/en':'/zagranica'}">${EN?T('x.showAll'):'Pokaż wszystkie →'}</a></div>`;
+    const n=d.total; document.getElementById('count').textContent = (EN?T('x.found',{n:FD_I18N.fmt.num(n)}):`Znaleziono: ${n.toLocaleString('pl-PL')} ofert`) + `${F.country?' · '+(COUNTRIES.find(c=>c.code===F.country)||{}).name:''}${F.city?' · '+F.city:''}`;
     document.getElementById('more').style.display = cached.length < n ? '' : 'none';
     if(!append){ renderTabs(d.countries); renderCities(d.cities||[]); }
   } catch(e){ document.getElementById('count').textContent = e.message; }
@@ -287,7 +314,8 @@ load();
     const el = document.getElementById('authWidget');
     if (!el) return;
     const token = localStorage.getItem('finderdom_token');
-    el.innerHTML = token ? '<a href="/konto" class="a-cta">👤 Moje konto</a>' : '<a href="/logowanie">Zaloguj</a><a href="/rejestracja" class="a-cta">Zarejestruj</a>';
+    const en = window.FD_I18N && FD_I18N.isEn;
+    el.innerHTML = token ? (en ? '<a href="/en/agency" class="a-cta">👤 My account</a>' : '<a href="/konto" class="a-cta">👤 Moje konto</a>') : (en ? '<a href="/en/agency">Log in</a><a href="/en/agency#register" class="a-cta">Sign up</a>' : '<a href="/logowanie">Zaloguj</a><a href="/rejestracja" class="a-cta">Zarejestruj</a>');
   })();
 </script>
 <script src="/scripts/chat-widget.js" defer></script>

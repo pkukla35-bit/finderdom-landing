@@ -28,6 +28,22 @@
   ],
   "rewrites": [
     {
+      "source": "/en",
+      "destination": "/zagranica.html"
+    },
+    {
+      "source": "/en/property",
+      "destination": "/en-property.html"
+    },
+    {
+      "source": "/en/agency",
+      "destination": "/en-agency.html"
+    },
+    {
+      "source": "/api/zagranica/:path*",
+      "destination": "/api/index"
+    },
+    {
       "source": "/api/cron/tick",
       "destination": "/api/index"
     },

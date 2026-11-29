@@ -98,7 +98,9 @@ def register(app, ctx: Dict[str, Any]) -> None:
     async def _rates() -> Dict[str, float]:
         db = database()
         doc = await db.settings.find_one({"_id": "fx_rates"})
-        if doc and (_now() - doc.get("at", datetime(2000, 1, 1, tzinfo=timezone.utc))).total_seconds() < 12 * 3600:
+        at = (doc or {}).get("at")
+        if isinstance(at, datetime) and at.tzinfo is None: at = at.replace(tzinfo=timezone.utc)   # Mongo oddaje naive UTC
+        if doc and isinstance(at, datetime) and (_now() - at).total_seconds() < 12 * 3600:
             return doc["rates"]
         rates: Dict[str, float] = {"PLN": 1.0}
         try:

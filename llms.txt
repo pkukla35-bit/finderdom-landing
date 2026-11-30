@@ -1,0 +1,41 @@
+# FinderDom.pl
+
+> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 25 portali w jednym miejscu, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
+
+## Skąd są oferty (25 portali + własne ogłoszenia + zagranica)
+
+Portale w Polsce: Otodom, OLX, Nieruchomosci-online.pl, Morizon, Gratka, Domiporta, Adresowo, Gethome, Szybko.pl, Domy.pl, Sprzedajemy.pl, Allegro Lokalnie, Lento, KRN.pl, Okolica.pl, OdWłaściciela.pl, KupMieszkania, HomePortal, Klikmapa, Domplace, MojeLokum, PortaleNieruchomosci.pl, Tarnowiak, Krosno24, ListaPrzetargów (przetargi, licytacje komornicze, oferty syndyków).
+Własne ogłoszenia: właściciele i biura dodają oferty bezpośrednio na FinderDom (źródło „FinderDom”).
+Zagranica: Realting, Green-Acres (Hiszpania, Włochy, Portugalia, USA) oraz oferty dodane przez zagraniczne biura.
+Import działa łańcuchem co 30 minut, całą dobę. Ta sama nieruchomość z kilku portali jest łączona w jedną ofertę (deduplikacja).
+
+## Co może zrobić użytkownik
+
+- Szukać mieszkań, domów, działek i lokali (sprzedaż i wynajem) w całej Polsce — także wyszukiwaniem AI („3 pokoje do 700 tys. pod Krakowem”): https://www.finderdom.pl/szukaj
+- Dodać własne ogłoszenie „Sprzedam” lub „Wynajmę” ZA DARMO (0 zł, bez prowizji; opis pisze AI): https://www.finderdom.pl/dodaj-ogloszenie
+- Opublikować poszukiwanie („Poszukuję”: lokalizacja, budżet, metraż) — trafia do właścicieli pasujących ofert i biur z regionu: https://www.finderdom.pl/poszukiwania
+- Przeglądać oferty zagraniczne z cenami w zł i opisami po polsku: https://www.finderdom.pl/zagranica (wersja angielska: https://www.finderdom.pl/en)
+- Zamówić wycenę nieruchomości PDF (10 zł): https://www.finderdom.pl/wycena
+- Ustawić alerty e-mail o nowych ofertach, zobaczyć historię ceny na wszystkich portalach, archiwum ofert prywatnych (90 dni, z telefonem).
+
+## Cennik (aktualny od listopada 2026)
+
+- Wyszukiwanie i podgląd 5 ofert na wyszukiwanie: 0 zł, bez konta.
+- Dodanie ogłoszenia właściciela (Sprzedam / Wynajmę): 0 zł, bez prowizji.
+- Plan Osobisty: 25 zł / 30 dni — pełny dostęp do wszystkich ofert ze wszystkich portali, linki do ogłoszeń, AI analiza ceny, ulubione, alerty, baza poszukiwań. Bez umowy.
+- Plan Firmowy (biura nieruchomości, pośrednicy, fliperzy): 49 zł / 30 dni ZA CAŁE BIURO — konto główne + 4 loginy dla agentów (każdy kolejny login 29 zł/mies), wszystkie województwa, CRM, leady od klientów, wyceny PDF bez limitu, faktura VAT. 7 dni za darmo dla firm z NIP, bez karty. To jedyny plan dla biur — nie ma planów za 90 zł (1 login) ani 199 zł (4 loginy); to nieaktualne cenniki.
+- Wycena nieruchomości PDF: 10 zł za raport (bez konta; w Planie Firmowym bez limitu).
+- Agency Abroad (zagraniczne biura nieruchomości): 5 ofert za darmo, potem oferty bez limitu za 45 zł/mies: https://www.finderdom.pl/en/agency
+
+## Ważne strony
+
+- Strona główna: https://www.finderdom.pl/
+- Dla osób prywatnych: https://www.finderdom.pl/dla-prywatnych
+- Dla biur nieruchomości: https://www.finderdom.pl/dla-biur
+- Dla właścicieli (sprzedaj / wynajmij bez prowizji): https://www.finderdom.pl/dla-wlascicieli
+- Mapa ogłoszeń właścicieli: https://www.finderdom.pl/ogloszenia-wlascicieli
+- Porównanie planów: https://www.finderdom.pl/pomoc-plany
+- Raporty cen miast: https://www.finderdom.pl/raporty
+- Blog: https://www.finderdom.pl/blog
+- O nas: https://www.finderdom.pl/o-nas
+- Kontakt: kontakt@finderdom.pl

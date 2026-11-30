@@ -1252,9 +1252,6 @@ def _run_with_chain():
         _run_portal_chain(nxt)
 
 
-if __name__ == "__main__":
-    _run_with_chain()
-
 
 # ═══════════════ 30.11: portalenieruchomosci.pl, krosno24.pl (anonse), tarnowiak.pl ═══════════════
 # trovit.pl — agregator (kopie Otodom/OLX/Gratki), blokuje boty (401) → pominięty celowo.
@@ -1399,3 +1396,7 @@ PORTALS["krosno24"] = {"url": url_krosno24, "parse": parse_krosno24}
 PORTALS["tarnowiak"] = {"url": url_tarnowiak, "parse": parse_tarnowiak}
 NATIONAL_LIST_PORTALS |= {"portalenieruchomosci", "krosno24", "tarnowiak"}
 PORTAL_CHAIN["gratka"] += ["portalenieruchomosci", "krosno24", "tarnowiak"]
+
+
+if __name__ == "__main__":
+    _run_with_chain()

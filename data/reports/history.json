@@ -47,6 +47,14 @@
    "new_week": 5360,
    "median_price": 844050,
    "slug": "warszawa-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 17193,
+   "n": 24219,
+   "new_week": 4629,
+   "median_price": 849000,
+   "slug": "warszawa-mieszkanie-tydzien-48-2026"
   }
  ],
  "warszawa-dom": [
@@ -97,6 +105,14 @@
    "new_week": 396,
    "median_price": 2190000,
    "slug": "warszawa-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 11773,
+   "n": 2794,
+   "new_week": 364,
+   "median_price": 2200000,
+   "slug": "warszawa-dom-tydzien-48-2026"
   }
  ],
  "krakow-mieszkanie": [
@@ -147,6 +163,14 @@
    "new_week": 3199,
    "median_price": 775000,
    "slug": "krakow-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 15647,
+   "n": 16327,
+   "new_week": 3448,
+   "median_price": 775520,
+   "slug": "krakow-mieszkanie-tydzien-48-2026"
   }
  ],
  "krakow-dom": [
@@ -197,6 +221,14 @@
    "new_week": 442,
    "median_price": 1776215,
    "slug": "krakow-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 11033,
+   "n": 2006,
+   "new_week": 228,
+   "median_price": 1779750,
+   "slug": "krakow-dom-tydzien-48-2026"
   }
  ],
  "wroclaw-mieszkanie": [
@@ -247,6 +279,14 @@
    "new_week": 3689,
    "median_price": 693000,
    "slug": "wroclaw-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 13617,
+   "n": 14903,
+   "new_week": 3326,
+   "median_price": 684900,
+   "slug": "wroclaw-mieszkanie-tydzien-48-2026"
   }
  ],
  "wroclaw-dom": [
@@ -297,6 +337,14 @@
    "new_week": 214,
    "median_price": 1499999,
    "slug": "wroclaw-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10159,
+   "n": 1476,
+   "new_week": 157,
+   "median_price": 1499000,
+   "slug": "wroclaw-dom-tydzien-48-2026"
   }
  ],
  "gdansk-mieszkanie": [
@@ -347,6 +395,14 @@
    "new_week": 2026,
    "median_price": 720000,
    "slug": "gdansk-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 14999,
+   "n": 12114,
+   "new_week": 1659,
+   "median_price": 729000,
+   "slug": "gdansk-mieszkanie-tydzien-48-2026"
   }
  ],
  "gdansk-dom": [
@@ -397,6 +453,14 @@
    "new_week": 106,
    "median_price": 1900000,
    "slug": "gdansk-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10400,
+   "n": 1239,
+   "new_week": 63,
+   "median_price": 1990000,
+   "slug": "gdansk-dom-tydzien-48-2026"
   }
  ],
  "poznan-mieszkanie": [
@@ -447,6 +511,14 @@
    "new_week": 1035,
    "median_price": 605000,
    "slug": "poznan-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 12644,
+   "n": 7275,
+   "new_week": 1011,
+   "median_price": 607230,
+   "slug": "poznan-mieszkanie-tydzien-48-2026"
   }
  ],
  "poznan-dom": [
@@ -497,6 +569,14 @@
    "new_week": 77,
    "median_price": 1390000,
    "slug": "poznan-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 8462,
+   "n": 972,
+   "new_week": 87,
+   "median_price": 1373638,
+   "slug": "poznan-dom-tydzien-48-2026"
   }
  ],
  "lodz-mieszkanie": [
@@ -547,6 +627,14 @@
    "new_week": 1718,
    "median_price": 437375,
    "slug": "lodz-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 9526,
+   "n": 9394,
+   "new_week": 1428,
+   "median_price": 439000,
+   "slug": "lodz-mieszkanie-tydzien-48-2026"
   }
  ],
  "lodz-dom": [
@@ -597,6 +685,14 @@
    "new_week": 104,
    "median_price": 1090000,
    "slug": "lodz-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7714,
+   "n": 853,
+   "new_week": 47,
+   "median_price": 1059000,
+   "slug": "lodz-dom-tydzien-48-2026"
   }
  ],
  "bydgoszcz-mieszkanie": [
@@ -647,6 +743,14 @@
    "new_week": 335,
    "median_price": 499999,
    "slug": "bydgoszcz-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10300,
+   "n": 4129,
+   "new_week": 272,
+   "median_price": 499000,
+   "slug": "bydgoszcz-mieszkanie-tydzien-48-2026"
   }
  ],
  "bydgoszcz-dom": [
@@ -697,6 +801,14 @@
    "new_week": 16,
    "median_price": 1149000,
    "slug": "bydgoszcz-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 6538,
+   "n": 447,
+   "new_week": 23,
+   "median_price": 1149000,
+   "slug": "bydgoszcz-dom-tydzien-48-2026"
   }
  ],
  "kielce-mieszkanie": [
@@ -747,6 +859,14 @@
    "new_week": 308,
    "median_price": 449000,
    "slug": "kielce-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 9792,
+   "n": 3476,
+   "new_week": 666,
+   "median_price": 459000,
+   "slug": "kielce-mieszkanie-tydzien-48-2026"
   }
  ],
  "kielce-dom": [
@@ -797,6 +917,14 @@
    "new_week": 37,
    "median_price": 1025000,
    "slug": "kielce-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 6248,
+   "n": 362,
+   "new_week": 28,
+   "median_price": 1012500,
+   "slug": "kielce-dom-tydzien-48-2026"
   }
  ],
  "bialystok-mieszkanie": [
@@ -847,6 +975,14 @@
    "new_week": 352,
    "median_price": 519990,
    "slug": "bialystok-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10165,
+   "n": 3297,
+   "new_week": 352,
+   "median_price": 519000,
+   "slug": "bialystok-mieszkanie-tydzien-48-2026"
   }
  ],
  "bialystok-dom": [
@@ -897,6 +1033,14 @@
    "new_week": 55,
    "median_price": 950000,
    "slug": "bialystok-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7424,
+   "n": 596,
+   "new_week": 34,
+   "median_price": 950000,
+   "slug": "bialystok-dom-tydzien-48-2026"
   }
  ],
  "lublin-mieszkanie": [
@@ -947,6 +1091,14 @@
    "new_week": 534,
    "median_price": 549000,
    "slug": "lublin-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10566,
+   "n": 4609,
+   "new_week": 449,
+   "median_price": 549000,
+   "slug": "lublin-mieszkanie-tydzien-48-2026"
   }
  ],
  "lublin-dom": [
@@ -997,6 +1149,14 @@
    "new_week": 38,
    "median_price": 1249000,
    "slug": "lublin-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7647,
+   "n": 593,
+   "new_week": 125,
+   "median_price": 1249000,
+   "slug": "lublin-dom-tydzien-48-2026"
   }
  ],
  "rzeszow-mieszkanie": [
@@ -1047,6 +1207,14 @@
    "new_week": 483,
    "median_price": 549000,
    "slug": "rzeszow-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10360,
+   "n": 4508,
+   "new_week": 407,
+   "median_price": 549000,
+   "slug": "rzeszow-mieszkanie-tydzien-48-2026"
   }
  ],
  "rzeszow-dom": [
@@ -1097,6 +1265,14 @@
    "new_week": 68,
    "median_price": 839900,
    "slug": "rzeszow-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7867,
+   "n": 903,
+   "new_week": 48,
+   "median_price": 839900,
+   "slug": "rzeszow-dom-tydzien-48-2026"
   }
  ],
  "katowice-mieszkanie": [
@@ -1147,6 +1323,14 @@
    "new_week": 630,
    "median_price": 530035,
    "slug": "katowice-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 11035,
+   "n": 5603,
+   "new_week": 1005,
+   "median_price": 530035,
+   "slug": "katowice-mieszkanie-tydzien-48-2026"
   }
  ],
  "gorzow-wielkopolski-mieszkanie": [
@@ -1199,6 +1383,14 @@
    "new_week": 97,
    "median_price": 529000,
    "slug": "olsztyn-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10051,
+   "n": 1400,
+   "new_week": 116,
+   "median_price": 529000,
+   "slug": "olsztyn-mieszkanie-tydzien-48-2026"
   }
  ],
  "olsztyn-dom": [
@@ -1233,6 +1425,14 @@
    "new_week": 20,
    "median_price": 1094500,
    "slug": "olsztyn-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7258,
+   "n": 261,
+   "new_week": 26,
+   "median_price": 1099000,
+   "slug": "olsztyn-dom-tydzien-48-2026"
   }
  ],
  "zielona-gora-mieszkanie": [
@@ -1311,6 +1511,14 @@
    "new_week": 489,
    "median_price": 570000,
    "slug": "szczecin-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10783,
+   "n": 3319,
+   "new_week": 469,
+   "median_price": 569000,
+   "slug": "szczecin-mieszkanie-tydzien-48-2026"
   }
  ],
  "szczecin-dom": [
@@ -1353,6 +1561,14 @@
    "new_week": 35,
    "median_price": 1300000,
    "slug": "szczecin-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7964,
+   "n": 641,
+   "new_week": 28,
+   "median_price": 1299000,
+   "slug": "szczecin-dom-tydzien-48-2026"
   }
  ],
  "gdynia-mieszkanie": [
@@ -1395,6 +1611,14 @@
    "new_week": 623,
    "median_price": 718064,
    "slug": "gdynia-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 13401,
+   "n": 3099,
+   "new_week": 458,
+   "median_price": 717958,
+   "slug": "gdynia-mieszkanie-tydzien-48-2026"
   }
  ],
  "gdynia-dom": [
@@ -1437,6 +1661,14 @@
    "new_week": 61,
    "median_price": 1999000,
    "slug": "gdynia-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 9454,
+   "n": 738,
+   "new_week": 109,
+   "median_price": 1930000,
+   "slug": "gdynia-dom-tydzien-48-2026"
   }
  ],
  "opole-mieszkanie": [
@@ -1479,6 +1711,14 @@
    "new_week": 197,
    "median_price": 579000,
    "slug": "opole-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10515,
+   "n": 1540,
+   "new_week": 158,
+   "median_price": 579000,
+   "slug": "opole-mieszkanie-tydzien-48-2026"
   }
  ],
  "opole-dom": [
@@ -1521,6 +1761,14 @@
    "new_week": 75,
    "median_price": 999000,
    "slug": "opole-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 8258,
+   "n": 562,
+   "new_week": 33,
+   "median_price": 1049000,
+   "slug": "opole-dom-tydzien-48-2026"
   }
  ],
  "koszalin-mieszkanie": [
@@ -1599,6 +1847,14 @@
    "new_week": 43,
    "median_price": 1279500,
    "slug": "katowice-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 8099,
+   "n": 388,
+   "new_week": 43,
+   "median_price": 1290000,
+   "slug": "katowice-dom-tydzien-48-2026"
   }
  ],
  "mazowieckie-mieszkanie": [
@@ -1857,6 +2113,14 @@
    "new_week": 239,
    "median_price": 350000,
    "slug": "czestochowa-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7128,
+   "n": 2157,
+   "new_week": 416,
+   "median_price": 357000,
+   "slug": "czestochowa-mieszkanie-tydzien-48-2026"
   }
  ],
  "czestochowa-dom": [
@@ -1875,6 +2139,14 @@
    "new_week": 58,
    "median_price": 799000,
    "slug": "czestochowa-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 5581,
+   "n": 524,
+   "new_week": 47,
+   "median_price": 790000,
+   "slug": "czestochowa-dom-tydzien-48-2026"
   }
  ],
  "torun-mieszkanie": [
@@ -1893,6 +2165,14 @@
    "new_week": 164,
    "median_price": 500000,
    "slug": "torun-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 10375,
+   "n": 1640,
+   "new_week": 107,
+   "median_price": 499000,
+   "slug": "torun-mieszkanie-tydzien-48-2026"
   }
  ],
  "torun-dom": [
@@ -1911,6 +2191,14 @@
    "new_week": 12,
    "median_price": 1450000,
    "slug": "torun-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7279,
+   "n": 147,
+   "new_week": 7,
+   "median_price": 1390000,
+   "slug": "torun-dom-tydzien-48-2026"
   }
  ],
  "gliwice-mieszkanie": [
@@ -1929,6 +2217,14 @@
    "new_week": 257,
    "median_price": 437000,
    "slug": "gliwice-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 8685,
+   "n": 1753,
+   "new_week": 306,
+   "median_price": 435000,
+   "slug": "gliwice-mieszkanie-tydzien-48-2026"
   }
  ],
  "gliwice-dom": [
@@ -1947,6 +2243,14 @@
    "new_week": 19,
    "median_price": 1200000,
    "slug": "gliwice-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7634,
+   "n": 212,
+   "new_week": 37,
+   "median_price": 1250000,
+   "slug": "gliwice-dom-tydzien-48-2026"
   }
  ],
  "sosnowiec-mieszkanie": [
@@ -1965,6 +2269,14 @@
    "new_week": 151,
    "median_price": 345000,
    "slug": "sosnowiec-mieszkanie-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 7000,
+   "n": 1339,
+   "new_week": 211,
+   "median_price": 349000,
+   "slug": "sosnowiec-mieszkanie-tydzien-48-2026"
   }
  ],
  "sosnowiec-dom": [
@@ -1983,6 +2295,14 @@
    "new_week": 11,
    "median_price": 720000,
    "slug": "sosnowiec-dom-tydzien-47-2026"
+  },
+  {
+   "week": "48/2026",
+   "median_ppm2": 5172,
+   "n": 133,
+   "new_week": 22,
+   "median_price": 750000,
+   "slug": "sosnowiec-dom-tydzien-48-2026"
   }
  ]
 }

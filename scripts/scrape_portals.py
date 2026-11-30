@@ -1347,7 +1347,8 @@ def parse_krosno24(html: str) -> List[Dict[str, Any]]:
             "price": (_money(price.group(1)) if price and "/m" not in price.group(1) else None),   # „od 8.150 zł/m²” = cena za metr, nie oferty
             "area": float(area.group(1).replace(",", ".")) if area else None, "rooms": None, "floor": None, "image": photos[0] if photos else None, "images": photos[:20],
             "loc0": town, "district": None, "desc": desc[:2000], "seller": "posrednik" if re.search(r"biuro|nieruchomości\b.*\b(oferuje|poleca)|agencj", blob) else "prywatna",
-            "phone": ("+48" + tel.group(1)) if tel else None, "_prop": _classify(blob),
+            "phone": ("+48" + tel.group(1)) if tel else None, "_prop": _classify(t.lower()) or _classify(blob),   # najpierw tytuł („Elegancki dom…” z opisem o mieszkaniu)
+            "_trans": "wynajem" if re.search(r"wynaj|najem|dzierżaw", t.lower()) else None,                       # kategoria 27 miesza sprzedaż i wynajem
         })
     return [o for o in out if o["_prop"]]
 
@@ -1378,9 +1379,9 @@ def parse_tarnowiak(html: str) -> List[Dict[str, Any]]:
         if not pr or pr < 300: continue
         town = next((x for x in _TARNOW_TOWNS if x.lower() in blob), "Tarnów")
         area = re.search(r'(\d{2,4}(?:[.,]\d+)?)\s*(?:m2|m²|mkw|m kw)', blob)
-        prop = _classify(blob)
+        prop = _classify(t.lower()) or _classify(blob)
         if not prop: continue
-        trans = "wynajem" if re.search(r"wynaj|najem|dzierżaw", blob) else "sprzedaz"
+        trans = "wynajem" if re.search(r"wynaj|najem|dzierżaw", t.lower()) or (re.search(r"wynaj|najem", blob) and pr < 20000) else "sprzedaz"
         if trans == "sprzedaz" and pr < 10000: continue   # cena jak za wynajem przy ogłoszeniu bez słowa „wynajem” → śmieć
         out.append({
             "id": m.group(2), "url": "https://www.tarnowiak.pl" + m.group(1), "title": t or "Ogłoszenie", "price": pr, "_prop": prop, "_trans": trans,

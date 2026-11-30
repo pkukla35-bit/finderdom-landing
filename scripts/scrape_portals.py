@@ -917,7 +917,7 @@ def guess_city(portal: str, it: Dict[str, Any]) -> Optional[str]:
         t = (it.get("loc0") or "")
         parts = t.split(" ", 1)
         if len(parts) == 2: return parts[1].strip().title()
-    elif portal in ("gethome", "odwlasciciela"):
+    elif portal in ("gethome", "odwlasciciela", "krosno24", "tarnowiak", "portalenieruchomosci"):
         t = (it.get("loc0") or "").strip()
         return t.title() if t and t.islower() else (t or None)
     elif portal == "adresowo":
@@ -1254,3 +1254,148 @@ def _run_with_chain():
 
 if __name__ == "__main__":
     _run_with_chain()
+
+
+# ═══════════════ 30.11: portalenieruchomosci.pl, krosno24.pl (anonse), tarnowiak.pl ═══════════════
+# trovit.pl — agregator (kopie Otodom/OLX/Gratki), blokuje boty (401) → pominięty celowo.
+from urllib.parse import quote_plus  # noqa: E402
+_PN_DETAIL_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+def _classify(blob: str) -> Optional[str]:
+    """Rodzaj z tekstu ogłoszenia (lokalne serwisy bez kategorii w URL): działka > lokal > dom > mieszkanie."""
+    for prop, rx in (("dzialka", r"działk|grunt|siedlisk"), ("lokal", r"lokal(?:u|e)? (?:użytkow|handlow|usługow|biurow|komercyj|gastronom)|powierzchni\w* biurow|magazyn|hal[aę] (?:produkc|magazyn)|pawilon"),
+                     ("mieszkanie", r"mieszkani|kawalerk|apartament|\bm\d\b|pokojow"), ("dom", r"\bdom(?:u|ek|ki|em)?\b|bliźniak|segment|szeregow")):
+        if re.search(rx, blob): return prop
+    return None
+
+
+def url_portalenieruchomosci(prop, trans, city, page):
+    """portalenieruchomosci.pl — ogólnopolski portal biur/właścicieli, 10 kart/str. (bez ceny na liście → detal per oferta)."""
+    seg = {"mieszkanie": "mieszkania", "dom": "domy", "dzialka": "dzialki", "lokal": "lokale"}[prop] + ("-wynajem" if trans == "wynajem" else "-sprzedaz")
+    return f"https://portalenieruchomosci.pl/offer/{seg}" + (f"?page={page}" if page > 1 else "")
+
+
+def _pn_detail(url: str) -> Dict[str, Any]:
+    if url in _PN_DETAIL_CACHE: return _PN_DETAIL_CACHE[url]
+    h = fetch(url) or ""; d: Dict[str, Any] = {}
+    pairs = {a.strip().lower(): _txt(b) for a, b in re.findall(r'<(?:dt|th|strong|label)[^>]*>([^<]{2,30})</(?:dt|th|strong|label)>\s*(?:</[a-z]+>\s*)*<(?:dd|td|span|div|p)[^>]*>(.*?)</(?:dd|td|span|div|p)>', h, re.S)}
+    d["price"] = _money(pairs.get("cena") or "")
+    d["area"] = _money(pairs.get("powierzchnia użytkowa") or pairs.get("powierzchnia działki") or pairs.get("powierzchnia") or "")
+    d["rooms"] = int(_money(pairs.get("liczba pokoi") or "") or 0) or None
+    d["floor"] = pairs.get("piętro"); d["build_year"] = int(_money(pairs.get("rok budowy") or "") or 0) or None
+    d["market"] = {"wtórny": "wtorny", "pierwotny": "pierwotny"}.get((pairs.get("rynek") or "").lower())
+    d["phone"] = None   # JSON-LD „telephone” to numer portalu (ten sam w każdej ofercie); numer agenta ukryty za JS
+    imgs = []
+    for p in re.findall(r'/imagefit/storage/listing/([^"\']+?/gallery_[^"\'/]+\.jpg)/\d+/\d+', h):
+        u = f"https://portalenieruchomosci.pl/imagefit/storage/listing/{p}/1200/900"
+        if u not in imgs: imgs.append(u)
+    d["images"] = imgs[:20]
+    desc = re.search(r'<div[^>]*class="[^"]*(?:description|offer-desc|realestate-description)[^"]*"[^>]*>(.*?)</div>', h, re.S)
+    d["desc"] = _txt(desc.group(1))[:2000] if desc else ""
+    _PN_DETAIL_CACHE[url] = d; time.sleep(0.4)
+    return d
+
+
+def parse_portalenieruchomosci(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for m in re.finditer(r'<div class="realestate-list-item[^"]*">(.*?)<div class="details">', html, re.S):
+        c = m.group(1)
+        a = re.search(r'href="(/offer/show/(\d+)/[^"]+)"', c)
+        if not a: continue
+        url = "https://portalenieruchomosci.pl" + a.group(1)
+        title = re.search(r'<p class="title">(.*?)</p>', c, re.S); where = re.search(r'<div class="where">(.*?)</div>', c, re.S)
+        when = re.search(r'Data publikacji\s*([\d-]+)', c); img = re.search(r'<img[^>]+src="([^"]+)"', c)
+        det = _pn_detail(url)
+        if not det.get("price"): continue
+        loc = _txt(where.group(1)) if where else ""
+        out.append({
+            "id": a.group(2), "url": url, "title": _txt(title.group(1)) if title else "Oferta", "price": det["price"], "area": det.get("area"), "rooms": det.get("rooms"),
+            "floor": det.get("floor"), "build_year": det.get("build_year"), "market": det.get("market"), "phone": det.get("phone"),
+            "image": (det.get("images") or [None])[0] or ("https://portalenieruchomosci.pl" + img.group(1) if img and img.group(1).startswith("/") else None),
+            "images": det.get("images") or [], "loc0": loc.split("-")[0].strip() or None, "district": (loc.split("-", 1)[1].strip() if "-" in loc else None),
+            "desc": det.get("desc") or "", "seller": "posrednik", "posted_at": (when.group(1) + "T00:00:00+01:00") if when else None,
+        })
+    return out
+
+
+def url_krosno24(prop, trans, city, page):
+    """krosno24.pl/anonse — lokalne (Krosno i powiat), kategorie: 27 mieszkanie, 28 dom, 29 działka, 31 lokale; 34 wynajem dom/mieszkanie, 35 wynajem lokal."""
+    if trans == "wynajem": cat = "35" if prop == "lokal" else "34"
+    else: cat = {"mieszkanie": "27", "dom": "28", "dzialka": "29", "lokal": "31"}[prop]
+    return f"https://krosno24.pl/anonse/kategoria/{cat}" + (f"?strona={page}" if page > 1 else "")
+
+
+_KROSNO_TOWNS = ["Jedlicze", "Dukla", "Rymanów", "Iwonicz", "Miejsce Piastowe", "Korczyna", "Jasło", "Sanok", "Brzozów", "Strzyżów", "Krościenko", "Chorkówka", "Wojaszówka", "Haczów", "Krosno"]
+
+
+def parse_krosno24(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for m in re.finditer(r'<div class="stre1vda-tre1vda-container[^"]*">(.*?)Link do ogłoszenia:\s*<input[^>]*value="https://krosno24\.pl/anonse/(\d+)"', html, re.S):
+        c, aid = m.group(1), m.group(2)
+        title = re.search(r'<div class="stre1vda-tre1vda-title">(.*?)</div>', c, re.S)
+        ph = re.search(r'ad_photos\[\d+\]\s*=\s*\{.*?photos:\s*\[(.*?)\]', c, re.S)
+        photos = ["https://krosno24.pl/uploads/stre1vda/" + p.replace("\\/", "/") for p in re.findall(r'"([^"]+)"', ph.group(1))] if ph else []
+        price = re.search(r'<div class="stre1vda-tre1vda-price"><span>Cena:</span>\s*([^<]+)', c)
+        desc_m = re.search(r'<div class="col-xs-12 col-md-6 pull-md-6">\s*(.*?)</div>\s*</div>\s*<div class="row">', c, re.S)
+        desc = _txt(re.sub(r'<span id="moreLink\d+">.*?</span>', "", desc_m.group(1), flags=re.S)) if desc_m else ""
+        tel = re.search(r'<div class="stre1vda-tre1vda-contact-info">\s*(\d{9})', c)
+        t = _txt(title.group(1)) if title else ""
+        blob = (t + " " + desc).lower()
+        if "poszukuj" in blob or "szukam" in blob or "kupię" in blob: continue
+        town = next((x for x in _KROSNO_TOWNS if x.lower() in blob), "Krosno")
+        area = re.search(r'(\d{2,4}(?:[.,]\d+)?)\s*(?:m2|m²|mkw|m kw)', blob)
+        out.append({
+            "id": aid, "url": f"https://krosno24.pl/anonse/{aid}", "title": t or "Ogłoszenie",
+            "price": (_money(price.group(1)) if price and "/m" not in price.group(1) else None),   # „od 8.150 zł/m²” = cena za metr, nie oferty
+            "area": float(area.group(1).replace(",", ".")) if area else None, "rooms": None, "floor": None, "image": photos[0] if photos else None, "images": photos[:20],
+            "loc0": town, "district": None, "desc": desc[:2000], "seller": "posrednik" if re.search(r"biuro|nieruchomości\b.*\b(oferuje|poleca)|agencj", blob) else "prywatna",
+            "phone": ("+48" + tel.group(1)) if tel else None, "_prop": _classify(blob),
+        })
+    return [o for o in out if o["_prop"]]
+
+
+_TARNOW_TOWNS = ["Tarnów", "Brzesko", "Dąbrowa Tarnowska", "Dębica", "Bochnia", "Tuchów", "Żabno", "Wojnicz", "Zakliczyn", "Ryglice", "Ciężkowice", "Pilzno", "Radłów", "Skrzyszów", "Lisia Góra", "Wierzchosławice", "Pleśna", "Mościce"]
+_TARNOWIAK_KW = {"mieszkanie": ("mieszkanie", r"mieszkani|kawalerk|apartament"), "dom": ("dom sprzedam", r"\bdom(?:u|ek|ki)?\b|bliźniak|segment"),
+                 "dzialka": ("działka", r"działk|grunt|siedlisk"), "lokal": ("lokal", r"\blokal|biuro|magazyn|hal[aę]")}
+
+
+def url_tarnowiak(prop, trans, city, page):
+    """tarnowiak.pl — lokalne ogłoszenia (Tarnów i okolice); brak kategorii w URL → szukaj po słowie, filtr regexem w parserze."""
+    kw, _ = _TARNOWIAK_KW[prop]
+    if trans == "wynajem": kw = {"mieszkanie": "mieszkanie wynajęcia", "dom": "dom wynajęcia", "dzialka": "działka dzierżawa", "lokal": "lokal wynajęcia"}[prop]
+    return f"https://www.tarnowiak.pl/szukaj/?ctg=0&q={quote_plus(kw)}&p=0&pg={page}"
+
+
+def parse_tarnowiak(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for m in re.finditer(r'<a href="(/ogloszenie/(\d+)/[^"]+)" class="box_content_link">(.*?)</a>', html, re.S):
+        c = m.group(3)
+        title = re.search(r'<strong>(.*?)</strong>', c, re.S); desc = re.search(r'<p>(.*?)</p>', c, re.S)
+        price = re.search(r'box_content_price">cena:\s*<strong>([^<]+)', c); img = re.search(r'url\(([^)]+)\)', c)
+        t = re.sub(r"^\d+\.\s*", "", _txt(title.group(1))) if title else ""
+        d = _txt(desc.group(1)) if desc else ""
+        blob = (t + " " + d).lower()
+        if re.search(r"poszukuj|szukam|kupię|zamienię|usług|remont|sprzątan|przeprowadz", blob): continue
+        pr = _money(price.group(1)) if price else None
+        if not pr or pr < 300: continue
+        town = next((x for x in _TARNOW_TOWNS if x.lower() in blob), "Tarnów")
+        area = re.search(r'(\d{2,4}(?:[.,]\d+)?)\s*(?:m2|m²|mkw|m kw)', blob)
+        prop = _classify(blob)
+        if not prop: continue
+        trans = "wynajem" if re.search(r"wynaj|najem|dzierżaw", blob) else "sprzedaz"
+        if trans == "sprzedaz" and pr < 10000: continue   # cena jak za wynajem przy ogłoszeniu bez słowa „wynajem” → śmieć
+        out.append({
+            "id": m.group(2), "url": "https://www.tarnowiak.pl" + m.group(1), "title": t or "Ogłoszenie", "price": pr, "_prop": prop, "_trans": trans,
+            "area": float(area.group(1).replace(",", ".")) if area else None, "rooms": None, "floor": None,
+            "image": ("https://www.tarnowiak.pl" + img.group(1).replace("s.jpg", ".jpg")) if img else None,
+            "loc0": town, "district": None, "desc": d[:2000], "seller": "posrednik" if re.search(r"biuro nieruchomo|agencj|oferuje do sprzedaży", blob) else "prywatna",
+        })
+    return out
+
+
+PORTALS["portalenieruchomosci"] = {"url": url_portalenieruchomosci, "parse": parse_portalenieruchomosci}
+PORTALS["krosno24"] = {"url": url_krosno24, "parse": parse_krosno24}
+PORTALS["tarnowiak"] = {"url": url_tarnowiak, "parse": parse_tarnowiak}
+NATIONAL_LIST_PORTALS |= {"portalenieruchomosci", "krosno24", "tarnowiak"}
+PORTAL_CHAIN["gratka"] += ["portalenieruchomosci", "krosno24", "tarnowiak"]

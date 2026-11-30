@@ -1094,7 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('archiveBack')?.addEventListener('click', (e) => { e.preventDefault(); setArchiveMode(false); });
 });
 // Bez planu API nie zwraca linku (url) — nazwę portalu bierzemy z pola source
-function portalFromSource(src) { const m = {otodom:'Otodom',olx:'OLX',nol:'NOL','nol-direct':'NOL',morizon:'Morizon',gratka:'Gratka',domiporta:'Domiporta',adresowo:'Adresowo',gethome:'Gethome',odwlasciciela:'OdWłaściciela',szybko:'Szybko',kupmieszkania:'KupMieszkania',listaprzetargow:'ListaPrzetargów',okolica:'Okolica',krn:'KRN',allegrolokalnie:'Allegro Lokalnie',sprzedajemy:'Sprzedajemy',lento:'Lento',homeportal:'HomePortal',domy:'Domy.pl',klikmapa:'Klikmapa',szybko:'Szybko',domplace:'Domplace',mojelokum:'MojeLokum',realting:'Realting (zagranica)',greenacres:'Green-Acres (zagranica)',landelity:'Landelity (zagranica)',finderdom:'FinderDom'}; const k = String(src || '').toLowerCase(); return m[k] || (k && k !== 'apify' && k !== 'scrapingbee' ? k.charAt(0).toUpperCase() + k.slice(1) : null); }
+function portalFromSource(src) { const m = {otodom:'Otodom',olx:'OLX',nol:'NOL','nol-direct':'NOL',morizon:'Morizon',gratka:'Gratka',domiporta:'Domiporta',adresowo:'Adresowo',gethome:'Gethome',odwlasciciela:'OdWłaściciela',szybko:'Szybko',kupmieszkania:'KupMieszkania',listaprzetargow:'ListaPrzetargów',okolica:'Okolica',krn:'KRN',allegrolokalnie:'Allegro Lokalnie',sprzedajemy:'Sprzedajemy',lento:'Lento',homeportal:'HomePortal',domy:'Domy.pl',klikmapa:'Klikmapa',szybko:'Szybko',domplace:'Domplace',mojelokum:'MojeLokum',portalenieruchomosci:'PortaleNieruchomosci',krosno24:'Krosno24',tarnowiak:'Tarnowiak',realting:'Realting (zagranica)',greenacres:'Green-Acres (zagranica)',landelity:'Landelity (zagranica)',finderdom:'FinderDom'}; const k = String(src || '').toLowerCase(); return m[k] || (k && k !== 'apify' && k !== 'scrapingbee' ? k.charAt(0).toUpperCase() + k.slice(1) : null); }
 function detectPortalFromUrl(url) {
   if (!url) return null;
   const u = String(url).toLowerCase();
@@ -1117,6 +1117,9 @@ function detectPortalFromUrl(url) {
   if (u.includes('homeportal.pl')) return 'HomePortal';
   if (u.includes('domplace.pl')) return 'Domplace';
   if (u.includes('mojelokum.pl')) return 'MojeLokum';
+  if (u.includes('portalenieruchomosci.pl')) return 'PortaleNieruchomosci';
+  if (u.includes('krosno24.pl')) return 'Krosno24';
+  if (u.includes('tarnowiak.pl')) return 'Tarnowiak';
   if (u.includes('realting.com')) return 'Realting';
   if (u.includes('green-acres.')) return 'Green-Acres';
   if (u.includes('landelity.com')) return 'Landelity';
@@ -1537,6 +1540,9 @@ function applyScrapedData(d, append) {
         if (u.includes('homeportal.pl')) return 'homeportal';
         if (u.includes('domplace.pl')) return 'domplace';
         if (u.includes('mojelokum.pl')) return 'mojelokum';
+        if (u.includes('portalenieruchomosci.pl')) return 'portalenieruchomosci';
+        if (u.includes('krosno24.pl')) return 'krosno24';
+        if (u.includes('tarnowiak.pl')) return 'tarnowiak';
         if (u.includes('domy.pl')) return 'domy';
         if (u.includes('klikmapa.pl') || u.includes('beldom.pl')) return 'klikmapa';
         if (u.includes('szybko.pl')) return 'szybko';

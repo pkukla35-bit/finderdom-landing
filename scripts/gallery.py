@@ -220,8 +220,8 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
     q = {"source": portal, "is_stale": {"$ne": True}, "url": {"$regex": "^https?://"},
          "$and": [{"$or": [{"images": {"$exists": False}}, {"images.1": {"$exists": False}}]},
                   {"$or": [{"gallery_tries": {"$exists": False}},                                            # nigdy / stara logika (1 próba) → od razu
-                           {"gallery_tries": {"$lt": 3}, "gallery_checked_at": {"$lt": retry_before}}]}]}      # 2. i 3. próba po ≥ 12 h
-    docs = list(coll.find(q, {"_id": 1, "url": 1, "image": 1, "gallery_tries": 1}).sort("added_at", -1).limit(limit))
+                           {"gallery_checked_at": {"$lt": retry_before}}]}]}                                   # kolejne próby co ≥ 12 h (najpierw najrzadziej próbowane)
+    docs = list(coll.find(q, {"_id": 1, "url": 1, "image": 1, "gallery_tries": 1}).sort([("gallery_tries", 1), ("added_at", -1)]).limit(limit))
     if not docs:
         return {"checked": 0}
     now = datetime.now(timezone.utc)
@@ -249,7 +249,7 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
         if len(imgs) > 1:
             upd["images"] = imgs
             upd["image"] = imgs[0] if not d.get("image") else d.get("image")
-            upd["gallery_tries"] = 3   # gotowe — nie ponawiamy
+            upd["gallery_tries"] = 0; upd["gallery_ok_at"] = now.isoformat()   # sukces — licznik nieudanych prób od zera
             st["galleries"] += 1
         elif len(r.text) < 15000:
             st["blocked"] += 1; time.sleep(2)   # strona-zaślepka (200, ale bez treści) — nie liczymy jako próby

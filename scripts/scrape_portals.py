@@ -1049,8 +1049,14 @@ def main():
             if ph: log.info("  📈 zmiany cen: %d", len(ph))
             for d in docs_batch:
                 posted = d.pop("posted_at", None)
+                # 30.11: lista daje zwykle 1 zdjęcie — NIE nadpisujemy galerii pobranej wcześniej ze strony oferty (gallery.py);
+                # „images” z listy idzie do $setOnInsert, chyba że lista sama daje pełną galerię (domplace, mojelokum: 2+ zdjęć)
+                imgs = d.pop("images", None) or []
+                on_insert = {"added_at": posted or d["last_seen_at"], "posted_at": posted}
+                if len(imgs) > 1: d["images"] = imgs
+                else: on_insert["images"] = imgs
                 ops.append(UpdateOne({"source": a.portal, "external_id": d["external_id"]},
-                                     with_price_history({"$set": d, "$setOnInsert": {"added_at": posted or d["last_seen_at"], "posted_at": posted},
+                                     with_price_history({"$set": d, "$setOnInsert": on_insert,
                                       "$unset": {"is_stale": "", "stale_since": "", "stale_reason": ""}}, ph.get(d["external_id"])), upsert=True))
             new = upd = 0
             if ops:

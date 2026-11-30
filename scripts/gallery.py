@@ -2,7 +2,7 @@
 Sprzedajemy, OdWłaściciela, Lento, Allegro Lokalnie, ListaPrzetargów). Lista wyników daje 1 zdjęcie — tu dociągamy do 12.
 
 Użycie (na końcu joba importu, PRZED stale-sweep): from gallery import enrich_galleries; enrich_galleries(coll, portal, log)
-Env: PORTAL_GALLERY_LIMIT (domyślnie 150 ofert/job), PORTAL_GALLERY_DELAY (0.3 s).
+Env: PORTAL_GALLERY_LIMIT (domyślnie 400 ofert/job), PORTAL_GALLERY_DELAY (0.3 s).
 """
 import base64
 import json
@@ -210,7 +210,7 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
     if _creq is None:
         log.warning("galerie %s: brak curl_cffi — pomijam", portal)
         return {}
-    limit = int(limit if limit is not None else os.environ.get("PORTAL_GALLERY_LIMIT", "150"))
+    limit = int(limit if limit is not None else os.environ.get("PORTAL_GALLERY_LIMIT", "400"))   # 30.11: 150 → 400 (zaległość po błędzie nadpisywania galerii: adresowo 36/38 nowych z 1 zdjęciem)
     delay = float(os.environ.get("PORTAL_GALLERY_DELAY", "0.3"))
     if limit <= 0:
         return {}

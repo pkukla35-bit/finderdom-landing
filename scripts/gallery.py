@@ -159,6 +159,9 @@ EXTRACTORS: Dict[str, Callable[[str], List[str]]] = {
     "klikmapa": lambda h: _dedupe(re.findall(r'(https://cdn\d*\.beldom\.pl/imgs/[^"&\s]+?_800\.jpg)', h.replace("&quot;", '"'))) or _generic(h),
     "domplace": lambda h: _dedupe(re.findall(r'(https://domplace\.pl/uploads/listings/\d+/[A-Za-z0-9-]+\.(?:webp|jpg|jpeg|png))', h.replace("\\u002F", "/").replace("\\/", "/"))) or _generic(h),
     "szybko": lambda h: _szybko(h),
+    "tarnowiak": lambda h: _dedupe(["https://www.tarnowiak.pl" + u for u in re.findall(r"<a href='(/obrazki/[^']+)' class='fancybox' rel='galeria1'", h)]) or _generic(h),
+    "krosno24": lambda h: _dedupe(["https://krosno24.pl/uploads/stre1vda/" + u.replace("\\/", "/") for u in re.findall(r'"(\d{4}\\?/\d{2}\\?/\d{2}\\?/[a-f0-9]+\.jpg)"', h)]) or _generic(h),
+    "portalenieruchomosci": lambda h: _dedupe([f"https://portalenieruchomosci.pl/imagefit/storage/listing/{p}/1200/900" for p in re.findall(r'/imagefit/storage/listing/([^"\']+?/gallery_[^"\'/]+\.jpg)/\d+/\d+', h)]) or _generic(h),
     "mojelokum": lambda h: _dedupe(["https://www.mojelokum.pl" + u for u in re.findall(r'(/ib/big/\d+/[^"\s]+\.(?:jpg|jpeg|png|webp))', h, re.I)]) or _generic(h),
 }
 

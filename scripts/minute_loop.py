@@ -34,13 +34,14 @@ COMBOS = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("mieszkanie", "wynaj
           ("dzialka", "sprzedaz"), ("lokal", "sprzedaz"), ("dom", "wynajem"), ("dzialka", "wynajem"), ("lokal", "wynajem")]  # co 3 min
 EVERY_TICK = {("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("mieszkanie", "wynajem")}
 SHARD_ORDER = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("dzialka", "sprzedaz"), ("mieszkanie", "wynajem"), ("dom", "wynajem")]
-# przydział portali do 5 shardów (zbalansowany liczbą żądań / wolnością portalu; shard 4 = portale za Cloudflare, curl_cffi)
+# przydział portali do shardów (zbalansowany liczbą żądań / wolnością portalu). Workflow ma max-parallel: 4 → 4 shardy pracują,
+# 5. job matrycy („dom wynajem”) kończy się od razu (inaczej czekałby w kolejce 85 min i jechał przesunięty o cykl).
 SHARDS = [
-    ["otodom", "listaprzetargow", "krosno24", "szybko"],
-    ["olx", "tarnowiak", "odwlasciciela", "mojelokum"],
-    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy"],
-    ["morizon", "gratka", "domiporta", "adresowo"],
-    ["okolica", "krn", "allegrolokalnie", "sprzedajemy", "lento", "portalenieruchomosci"],
+    ["otodom", "listaprzetargow", "krosno24", "szybko", "okolica"],
+    ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento"],
+    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie"],
+    ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci"],
+    [],
 ]
 SLOW = {"domy": 2.0, "krn": 2.5, "okolica": 1.5, "allegrolokalnie": 1.0, "lento": 1.0, "sprzedajemy": 1.0}   # pauza między combo
 
@@ -250,6 +251,8 @@ def run_shard(prop: str, trans: str) -> None:
     db = sp.get_mongo(); coll = db["listings"]
     started = time.time()
     log.info("═══ MINUTE LOOP shard %d (%s) leader=%s sources=%s okno %d–%d PL ═══", shard, f"{prop}/{trans}", leader, sources, *WINDOW_PL)
+    if not sources:
+        log.info("minute: shard bez portali — kończę"); return
     if not in_window():
         log.info("minute: poza oknem (%s PL) — kończę bez pętli", datetime.now(PL).strftime("%H:%M")); return
     db.settings.update_one({"_id": "minute_loop"}, {"$set": {f"shard_{shard}_started_at": datetime.now(timezone.utc).isoformat(), "sources": {str(i): s for i, s in enumerate(SHARDS)}}}, upsert=True)

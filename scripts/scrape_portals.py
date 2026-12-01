@@ -1011,6 +1011,7 @@ def main():
     if a.regions and not a.city: cities = [{"name": "Polska", "slug": "polska", "voi": "polska"}] if a.portal in NATIONAL_LIST_PORTALS else REGIONS
     if a.portal == "odwlasciciela": a.max_pages = max(a.max_pages, 3)   # mały portal — 20 ofert/strona
     if a.portal == "listaprzetargow": a.max_pages = max(a.max_pages, 4)  # lista ogólnopolska, 25/str. — 4 strony = ~100 najnowszych
+    if a.portal == "kruk": a.max_pages = max(a.max_pages, 10)              # licytacje komornicze, 17 kart/str., brak sortowania — przy pierwszym imporcie cała lista (1.12)
     if a.portal in ("okolica", "krn", "sprzedajemy", "lento"): a.max_pages = max(a.max_pages, 4)   # listy ogólnopolskie 25–40/str.
     if a.portal in ("homeportal", "klikmapa", "szybko"): a.max_pages = max(a.max_pages, 4)         # 10–12 kart/str. (27.11)
     if a.portal == "domplace": a.max_pages = max(a.max_pages, 3)                                     # 50/str., wszystkie kategorie naraz

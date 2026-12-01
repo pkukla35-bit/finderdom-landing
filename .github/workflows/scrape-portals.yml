@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 4
       matrix:
         portal: [morizon, gratka, domiporta, adresowo]
         combo: ["mieszkanie sprzedaz", "dom sprzedaz", "dzialka sprzedaz", "mieszkanie wynajem", "dom wynajem"]

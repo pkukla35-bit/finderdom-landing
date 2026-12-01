@@ -279,6 +279,10 @@ def parse_kruk(html: str) -> List[Dict[str, Any]]:
               "area": _money(area.group(1)) if area else None, "rooms": int(rooms.group(1)) if rooms else None, "floor": None,
               "image": img.group(1).strip("'\"") if img and "uploads/" in img.group(1) else None, "district": None, "street": street, "loc0": loc0,
               "desc": "", "seller": "przetarg" if kind else "posrednik", "agency": None if kind else "KRUK Nieruchomości"}
+        tp = re.match(r"\s*(?:udział [\d/]+\s*[:–-]?\s*)?(mieszkani|lokal mieszkaln|dom\b|działk|lokal|grunt)", title, re.I)   # KRUK trzyma „Mieszkanie – X” w kategorii domy
+        if tp:
+            w = tp.group(1).lower()
+            it["_prop"] = "mieszkanie" if w.startswith(("mieszkani", "lokal mieszkaln")) else "dom" if w == "dom" else "dzialka" if w.startswith(("działk", "grunt")) else "lokal"
         if kind: it["auction_kind"] = kind
         if dl: it["auction_deadline"] = f"{dl.group(3)}-{dl.group(2)}-{dl.group(1)}"
         if plot and _money(plot.group(1)): it["plot_area_m2"] = _money(plot.group(1))

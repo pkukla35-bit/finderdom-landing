@@ -44,7 +44,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/api/cron/tick",
+      "source": "/api/cron/:path*",
       "destination": "/api/index"
     },
     {

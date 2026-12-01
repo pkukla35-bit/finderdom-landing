@@ -4391,7 +4391,9 @@ def _alert_query(a: dict, since_iso: Optional[str]) -> dict:
     if a.get("rooms_from"):
         q["rooms"] = {"$gte": int(a["rooms_from"])}
     if since_iso:
-        q["added_at"] = {"$gt": since_iso}
+        # 1.12: pętla minutowa zapisuje first_seen_at (moment znalezienia); added_at bywa datą publikacji na portalu sprzed godzin —
+        # oferta znaleziona teraz, ale opublikowana przed poprzednim sprawdzeniem, też ma trafić do alertu.
+        q["$and"] = [{"$or": [{"first_seen_at": {"$gt": since_iso}}, {"first_seen_at": {"$exists": False}, "added_at": {"$gt": since_iso}}]}]
     return q
 
 
@@ -4439,7 +4441,7 @@ async def create_alert(body: AlertCreate, request: Request):
     try:
         html = _mail_layout(
             "Alert ofertowy aktywny ✅",
-            f"Od teraz codziennie rano sprawdzamy nowe ogłoszenia ze wszystkich portali i wyślemy Ci te, które pasują do kryteriów: <b>{escape(_alert_label(doc))}</b>.",
+            f"Od teraz sprawdzamy nowe ogłoszenia ze wszystkich portali co minutę (6:00–23:00) i od razu wyślemy Ci te, które pasują do kryteriów: <b>{escape(_alert_label(doc))}</b>.",
             ["Mail przychodzi tylko wtedy, gdy pojawi się coś nowego — bez pustych wiadomości.",
              "Pokazujemy maks. 10 najnowszych ofert naraz, z linkiem do każdej.",
              "Alert wyłączysz jednym kliknięciem w stopce każdej wiadomości."],
@@ -4553,7 +4555,7 @@ async def _alerts_run(limit_alerts: int = 100) -> dict:
             f"{n} {'nowa oferta' if n == 1 else ('nowe oferty' if n < 5 else 'nowych ofert')} dla Twojego alertu",
             f"Kryteria: <b>{escape(label)}</b>. Oto najnowsze ogłoszenia ze wszystkich portali, które pojawiły się od ostatniego sprawdzenia:",
             [], "🔍 Zobacz wszystkie w wyszukiwarce", search_url,
-            "Codziennie rano sprawdzamy nowe ogłoszenia — mail dostajesz tylko, gdy coś się pojawi.",
+            "Sprawdzamy nowe ogłoszenia co minutę (6:00–23:00) — mail dostajesz od razu, gdy coś się pojawi.",
             _alert_off_url(str(a["_id"])), auto=False,
         ).replace('<table role="presentation" cellspacing="0" cellpadding="0" style="margin:4px 0 20px"></table>',
                   f'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 20px">{_alert_offer_rows(offers)}</table>'
@@ -5242,6 +5244,59 @@ async def _fresh_sweep_backstop() -> Optional[dict]:
 SCHEDULER_TICK_MIN = 10
 
 
+async def _minute_loop_backstop() -> Optional[dict]:
+    """⏱️ Pętla minutowa (scripts/minute_loop.py, 1.12): 5 shardów w scrape-portals.yml (inputs portal=morizon, city=minute-loop) pobiera co 60 s
+    1. stronę list „od najnowszych” wszystkich portali, 6–23 PL. Lider sam odpala kolejny run po 82 min; gdy puls (settings.minute_loop.last_tick_at)
+    jest starszy niż 4 min (run padł / rano po 6:00) — wznawiamy stąd. Ostatni dispatch < 6 min temu → nie dublujemy."""
+    now_pl = datetime.now(ZoneInfo("Europe/Warsaw"))
+    if not (6 <= now_pl.hour < 23):
+        return None
+    db = database()
+    st = await db.settings.find_one({"_id": "minute_loop"}) or {}
+    now = datetime.now(timezone.utc)
+    def age(k):
+        v = st.get(k)
+        return (now - datetime.fromisoformat(v)).total_seconds() if v else 1e9
+    if age("last_tick_at") < 240 or age("last_dispatch_at") < 360:
+        return None
+    tok = await _github_token()
+    if not tok:
+        return {"error": "no_github_token"}
+    inputs = {"portal": "morizon", "city": "minute-loop", "max_pages": "1", "regions": "1"}
+    async with httpx.AsyncClient(timeout=20) as client:
+        r = await client.post(f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/scrape-portals.yml/dispatches",
+                              headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}, json={"ref": "main", "inputs": inputs})
+    await db.settings.update_one({"_id": "minute_loop"}, {"$set": {"last_dispatch_at": now.isoformat(), "dispatch_reason": "backend-backstop", "dispatch_status": r.status_code}}, upsert=True)
+    logger.info("minute-loop backstop dispatch: %s", r.status_code)
+    return {"dispatched": r.status_code}
+
+
+async def _alerts_tick_if_due() -> dict:
+    """Alerty e-mail „od razu” (1.12): wołane przez lidera pętli minutowej po turze z nowymi ofertami (/api/cron/alerts-tick, bez sekretu).
+    Blokada atomowa: najwyżej raz na 50 s, żeby publiczny endpoint nie dał się nadużyć do spamowania."""
+    db = database()
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(seconds=50)).isoformat()
+    got = await db.settings.find_one_and_update({"_id": "alerts_tick", "$or": [{"last_at": {"$lt": cutoff}}, {"last_at": {"$exists": False}}]},
+                                                {"$set": {"last_at": now.isoformat()}})
+    if got is None:
+        if not await db.settings.find_one({"_id": "alerts_tick"}, {"_id": 1}):
+            await db.settings.update_one({"_id": "alerts_tick"}, {"$set": {"last_at": now.isoformat()}}, upsert=True)
+        else:
+            return {"skipped": True, "reason": "too_soon"}
+    if not (await _smtp_cfg() or await _email_key()):
+        return {"skipped": True, "reason": "email_not_configured"}
+    out = await _alerts_run(limit_alerts=300)
+    await db.settings.update_one({"_id": "alerts_tick"}, {"$set": {"last_result": out}}, upsert=True)
+    return out
+
+
+@app.post("/api/cron/alerts-tick")
+@app.get("/api/cron/alerts-tick")
+async def public_alerts_tick():
+    return await _alerts_tick_if_due()
+
+
 async def _scheduler_tick(source: str, force: bool = False) -> dict:
     """⏱️ Jeden „zegar” dla zadań cyklicznych, niezależny od harmonogramów GitHub Actions (10.11: żaden scheduled run nie odpalił
     do 11:30 PL; 9.11: 9–10 h opóźnienia) i od cronów Vercel (brak dowodu, że trafiają). Wołany z cronów (force) ORAZ z ruchu
@@ -5260,7 +5315,7 @@ async def _scheduler_tick(source: str, force: bool = False) -> dict:
                 return {"skipped": True}
             await db.settings.update_one({"_id": "scheduler_tick"}, {"$setOnInsert": {"last_at": now.isoformat(), "source": source}}, upsert=True)
     out: dict = {"source": source, "at": now.isoformat()}
-    for key, fn in (("imports", _trigger_imports_if_due), ("fresh_sweep", _fresh_sweep_backstop), ("daily_report", _trigger_daily_report_if_due),
+    for key, fn in (("imports", _trigger_imports_if_due), ("fresh_sweep", _fresh_sweep_backstop), ("minute_loop", _minute_loop_backstop), ("daily_report", _trigger_daily_report_if_due),
                     ("dup_compute", _trigger_dup_compute_if_due), ("city_sweeps", _trigger_city_sweeps_if_due),
                     ("owner_expire", lambda: _WL_CTX["expire_owner_content"]())):
         try:
@@ -5288,7 +5343,7 @@ async def admin_cron_status(admin: dict = Depends(require_admin)):
     """Diagnostyka harmonogramów: kiedy ostatnio trafiły crony (Vercel/GitHub), ostatni tick zegara, importy, lekkie tury, raport."""
     db = database()
     out = {}
-    for key in ("cron_hits", "scheduler_tick", "imports", "fresh_sweep", "daily_report", "dup_compute", "daily_jobs", "city_sweep_otodom", "olx_img_refresh_pm", *[f"city_sweep_olx_{c}" for c in BIURA_CITIES]):
+    for key in ("cron_hits", "scheduler_tick", "imports", "fresh_sweep", "minute_loop", "alerts_tick", "daily_report", "dup_compute", "daily_jobs", "city_sweep_otodom", "olx_img_refresh_pm", *[f"city_sweep_olx_{c}" for c in BIURA_CITIES]):
         d = await db.settings.find_one({"_id": key}, {"_id": 0}) or {}
         d.pop("token", None)
         out[key] = d

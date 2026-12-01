@@ -1228,6 +1228,10 @@ def _run_portal_chain(argv0: List[str]) -> None:
 
 
 def _run_with_chain():
+    argv0 = sys.argv[1:]
+    if "--city" in argv0 and argv0[argv0.index("--city") + 1] == "minute-loop":   # ⏱️ pętla minutowa (scripts/minute_loop.py) — job matrycy = shard
+        import minute_loop
+        minute_loop.run_from_argv(argv0); return
     main()
     argv = sys.argv[1:]
     _run_portal_chain(argv)

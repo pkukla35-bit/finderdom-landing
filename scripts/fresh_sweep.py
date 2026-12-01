@@ -67,6 +67,12 @@ def dispatch_all(db, reason: str) -> dict:
             out[wf] = str(e)[:80]
     db.settings.update_one({"_id": "fresh_sweep"}, {"$set": {"last_dispatch_at": datetime.now(timezone.utc).isoformat(), "last_results": out, "reason": reason}}, upsert=True)
     log.info("fresh: dispatch (%s) → %s", reason, out)
+    try:   # ⏱️ backstop pętli minutowej (1.12): wznów, jeśli puls starszy niż 4 min w oknie 6–23 PL
+        import minute_loop
+        r = minute_loop.backstop_dispatch(db, f"fresh:{reason[:30]}")
+        if r is not None: out["minute_loop"] = r
+    except Exception as e:
+        log.warning("fresh: minute-loop backstop: %s", str(e)[:80])
     return out
 
 

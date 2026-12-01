@@ -1,10 +1,10 @@
 # FinderDom.pl
 
-> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 31 portali w jednym miejscu, nowe ogłoszenia co 1 minutę, przetargi i licytacje komornicze oraz oferty syndyków, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
+> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 32 portali w jednym miejscu, nowe ogłoszenia co 1 minutę, przetargi i licytacje komornicze oraz oferty syndyków, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
 
-## Skąd są oferty (31 portali + własne ogłoszenia + zagranica)
+## Skąd są oferty (32 portali + własne ogłoszenia + zagranica)
 
-Portale w Polsce: Otodom, OLX, Nieruchomosci-online.pl, Morizon, Gratka, Domiporta, Adresowo, Gethome, Szybko.pl, Domy.pl, Sprzedajemy.pl, Allegro Lokalnie, Lento, KRN.pl, Okolica.pl, OdWłaściciela.pl, KupMieszkania, HomePortal, Klikmapa, Domplace, MojeLokum, PortaleNieruchomosci.pl, Tarnowiak, Krosno24, Nporta, Houser, Kazo, Komercyjne.pl, Netdomy, ListaPrzetargów (przetargi, licytacje komornicze, oferty syndyków), SyndykAukcje (sprzedaż przez syndyków).
+Portale w Polsce: Otodom, OLX, Nieruchomosci-online.pl, Morizon, Gratka, Domiporta, Adresowo, Gethome, Szybko.pl, Domy.pl, Sprzedajemy.pl, Allegro Lokalnie, Lento, KRN.pl, Okolica.pl, OdWłaściciela.pl, KupMieszkania, HomePortal, Klikmapa, Domplace, MojeLokum, PortaleNieruchomosci.pl, Tarnowiak, Krosno24, Nporta, Houser, Kazo, Komercyjne.pl, Netdomy, ListaPrzetargów (przetargi, licytacje komornicze, oferty syndyków), SyndykAukcje (sprzedaż przez syndyków), KRUK Nieruchomości (licytacje komornicze).
 Własne ogłoszenia: właściciele i biura dodają oferty bezpośrednio na FinderDom (źródło „FinderDom”).
 Zagranica: Realting, Green-Acres (Hiszpania, Włochy, Portugalia, USA) oraz oferty dodane przez zagraniczne biura.
 Nowe ogłoszenia pobierane są CO 1 MINUTĘ (6:00–23:00, 7 dni w tygodniu) ze wszystkich portali; codziennie rano pełny import 16 województw. Osobny strumień: setki przetargów, licytacji komorniczych i ofert syndyków (ListaPrzetargów), z terminem licytacji i obniżką względem rynku. Ta sama nieruchomość z kilku portali jest łączona w jedną ofertę (deduplikacja).

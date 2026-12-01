@@ -1,5 +1,6 @@
 """
-Nowe portale 1.12.2026 (zgłoszone przez użytkownika): nporta.pl, houser.pl, kazo.pl, komercyjne.pl, netdomy.pl.
+Nowe portale 1.12.2026 (zgłoszone przez użytkownika): nporta.pl, houser.pl, kazo.pl, komercyjne.pl, netdomy.pl, syndykaukcje.pl, nieruchomosci.kruk.eu.
+Pominięte: licytacje.komornik.pl (Nuxt, lista przez API za WAF — blokada IP po kilku żądaniach; licytacje komornicze są w listaprzetargow i kruk).
 Rejestrowane w scrape_portals.PORTALS (import na końcu scrape_portals.py). Format kart jak w pozostałych parserach:
 id, url, title, price, area, rooms, image, district, loc0 (miejscowość), desc, seller, _prop/_trans (gdy lista mieszana).
 
@@ -243,7 +244,50 @@ def parse_syndykaukcje(html: str) -> List[Dict[str, Any]]:
     return out
 
 
+# ───────────── nieruchomosci.kruk.eu (WordPress, SSR) — licytacje komornicze, przetargi syndyków i nieruchomości własne KRUK; 25 kart/str. ─────────────
+_KR_SEG = {"mieszkanie": "mieszkania", "dom": "domy", "dzialka": "dzialki", "lokal": "lokale-uzytkowe"}
+
+
+def url_kruk(prop, trans, city, page):
+    if trans != "sprzedaz": return None
+    return f"https://nieruchomosci.kruk.eu/{_KR_SEG[prop]}/" + (f"page/{page}/" if page > 1 else "")
+
+
+def parse_kruk(html: str) -> List[Dict[str, Any]]:
+    out = []
+    html = re.sub(r"<svg.*?</svg>", "", html, flags=re.S)
+    for c in re.split(r'<div class="apartments__item', html)[1:]:
+        u = re.search(r'<a href="(https://nieruchomosci\.kruk\.eu/oferta/([^"/]+)/?)" class="link-absolute">', c)
+        t = re.search(r"<h3>(.*?)</h3>", c, re.S)
+        if not (u and t): continue
+        img = re.search(r"background-image:url\(([^)]+)\)", c)
+        loc = re.search(r'map\.svg">\s*</div>\s*<div[^>]*>\s*<strong>\s*([^<]+?)\s*</strong>', c, re.S)
+        area = re.search(r'Group-10\.svg">\s*</div>\s*<div[^>]*>\s*<strong>([^<]+)</strong>\s*m<sup>2</sup>', c, re.S)
+        plot = re.search(r"działka:\s*<strong>([^<]+)</strong>", c)
+        rooms = re.search(r"<strong>(\d+)</strong>\s*pok", c)
+        dl = re.search(r"licytacja:\s*</span>\s*<strong>(\d{2})\.(\d{2})\.(\d{4})</strong>", c)
+        price = re.search(r'apartments__price[^>]*>\s*([\d\s\xa0]+(?:,\d+)?)', c)
+        title = _txt(t.group(1))
+        parts = [p.strip() for p in (_txt(loc.group(1)) if loc else "").split(",") if p.strip()]
+        # „Mickiewicza, Kutno, łódzkie” / „Strażacka, Poniszowice, gliwicki, śląskie” / „Kutno, łódzkie” — miejscowość = przedostatni element bez „-ski” (powiat)
+        voi_like = lambda p: p.islower()
+        core = [p for p in parts if not voi_like(p)]
+        street = core[0] if len(core) > 1 else None
+        loc0 = core[-1] if core else None
+        kind = "syndyk" if re.search(r"syndyk", title, re.I) else "licytacja" if dl or re.search(r"licytacj", title, re.I) else None
+        it = {"id": u.group(2), "url": u.group(1), "title": title, "price": _money(price.group(1)) if price else None,
+              "area": _money(area.group(1)) if area else None, "rooms": int(rooms.group(1)) if rooms else None, "floor": None,
+              "image": img.group(1).strip("'\"") if img and "uploads/" in img.group(1) else None, "district": None, "street": street, "loc0": loc0,
+              "desc": "", "seller": "przetarg" if kind else "posrednik", "agency": None if kind else "KRUK Nieruchomości"}
+        if kind: it["auction_kind"] = kind
+        if dl: it["auction_deadline"] = f"{dl.group(3)}-{dl.group(2)}-{dl.group(1)}"
+        if plot and _money(plot.group(1)): it["plot_area_m2"] = _money(plot.group(1))
+        out.append(it)
+    return out
+
+
 EXTRA_PORTALS = {
+    "kruk": {"url": url_kruk, "parse": parse_kruk},
     "syndykaukcje": {"url": url_syndykaukcje, "parse": parse_syndykaukcje},
     "nporta": {"url": url_nporta, "parse": parse_nporta},
     "houser": {"url": url_houser, "parse": parse_houser},
@@ -251,14 +295,14 @@ EXTRA_PORTALS = {
     "komercyjne": {"url": url_komercyjne, "parse": parse_komercyjne},
     "netdomy": {"url": url_netdomy, "parse": parse_netdomy},
 }
-CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl", "syndykaukcje.pl")
+CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl", "syndykaukcje.pl", "kruk.eu")
 
 
 def register(scrape_portals_module) -> None:
     global sp
     sp = scrape_portals_module
     sp.PORTALS.update(EXTRA_PORTALS)
-    sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy", "syndykaukcje"}
+    sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy", "syndykaukcje", "kruk"}
     sp.PORTAL_CHAIN["morizon"] += ["nporta", "houser"]
     sp.PORTAL_CHAIN["domiporta"] += ["kazo", "netdomy"]
-    sp.PORTAL_CHAIN["gratka"] += ["komercyjne", "syndykaukcje"]
+    sp.PORTAL_CHAIN["gratka"] += ["komercyjne", "syndykaukcje", "kruk"]

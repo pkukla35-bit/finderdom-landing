@@ -929,7 +929,7 @@ def guess_city(portal: str, it: Dict[str, Any]) -> Optional[str]:
     elif portal == "listaprzetargow":
         return (it.get("loc0") or "").strip() or None   # „Radom, Południe” → Radom
     elif portal in ("okolica", "krn", "allegrolokalnie", "sprzedajemy", "lento", "homeportal", "domy", "klikmapa", "szybko", "domplace", "mojelokum",
-                    "nporta", "houser", "kazo", "komercyjne", "netdomy", "syndykaukcje"):
+                    "nporta", "houser", "kazo", "komercyjne", "netdomy", "syndykaukcje", "kruk"):
         t = (it.get("loc0") or "").strip()              # okolica: „Szczecin, Dąbie, ul. X”; krn: addressLocality; allegro: <address>
         return (t.title() if t.islower() else t) or None
     return None

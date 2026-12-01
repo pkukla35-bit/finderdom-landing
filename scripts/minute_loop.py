@@ -230,6 +230,8 @@ def backstop_dispatch(db, who: str) -> Optional[int]:
         return (now - datetime.fromisoformat(v)).total_seconds() if v else 1e9
     if age("last_tick_at") < 240 or age("last_dispatch_at") < 360:
         return None
+    if age("last_dispatch_at") < 1800 and (st.get("shard_0_started_at") or "") < (st.get("last_dispatch_at") or ""):
+        return None   # zamówiony run jeszcze w kolejce GitHub — nie dokładamy kolejnych
     return dispatch_next(db, f"backstop:{who}")
 
 

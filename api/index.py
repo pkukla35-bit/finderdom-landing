@@ -5259,6 +5259,9 @@ async def _minute_loop_backstop() -> Optional[dict]:
         return (now - datetime.fromisoformat(v)).total_seconds() if v else 1e9
     if age("last_tick_at") < 240 or age("last_dispatch_at") < 360:
         return None
+    # 1.12: zamówiony run jeszcze czeka w kolejce GitHub (brak wolnych runnerów) → nie dokładamy kolejnych runów przez 30 min
+    if age("last_dispatch_at") < 1800 and (st.get("shard_0_started_at") or "") < (st.get("last_dispatch_at") or ""):
+        return None
     tok = await _github_token()
     if not tok:
         return {"error": "no_github_token"}

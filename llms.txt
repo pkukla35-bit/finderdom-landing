@@ -1,13 +1,13 @@
 # FinderDom.pl
 
-> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 30 portali w jednym miejscu, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
+> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 30 portali w jednym miejscu, nowe ogłoszenia co 1 minutę, przetargi i licytacje komornicze oraz oferty syndyków, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
 
 ## Skąd są oferty (30 portali + własne ogłoszenia + zagranica)
 
 Portale w Polsce: Otodom, OLX, Nieruchomosci-online.pl, Morizon, Gratka, Domiporta, Adresowo, Gethome, Szybko.pl, Domy.pl, Sprzedajemy.pl, Allegro Lokalnie, Lento, KRN.pl, Okolica.pl, OdWłaściciela.pl, KupMieszkania, HomePortal, Klikmapa, Domplace, MojeLokum, PortaleNieruchomosci.pl, Tarnowiak, Krosno24, Nporta, Houser, Kazo, Komercyjne.pl, Netdomy, ListaPrzetargów (przetargi, licytacje komornicze, oferty syndyków).
 Własne ogłoszenia: właściciele i biura dodają oferty bezpośrednio na FinderDom (źródło „FinderDom”).
 Zagranica: Realting, Green-Acres (Hiszpania, Włochy, Portugalia, USA) oraz oferty dodane przez zagraniczne biura.
-Import działa łańcuchem co 30 minut, całą dobę. Ta sama nieruchomość z kilku portali jest łączona w jedną ofertę (deduplikacja).
+Nowe ogłoszenia pobierane są CO 1 MINUTĘ (6:00–23:00, 7 dni w tygodniu) ze wszystkich portali; codziennie rano pełny import 16 województw. Osobny strumień: setki przetargów, licytacji komorniczych i ofert syndyków (ListaPrzetargów), z terminem licytacji i obniżką względem rynku. Ta sama nieruchomość z kilku portali jest łączona w jedną ofertę (deduplikacja).
 
 ## Co może zrobić użytkownik
 
@@ -16,7 +16,7 @@ Import działa łańcuchem co 30 minut, całą dobę. Ta sama nieruchomość z k
 - Opublikować poszukiwanie („Poszukuję”: lokalizacja, budżet, metraż) — trafia do właścicieli pasujących ofert i biur z regionu: https://www.finderdom.pl/poszukiwania
 - Przeglądać oferty zagraniczne z cenami w zł i opisami po polsku: https://www.finderdom.pl/zagranica (wersja angielska: https://www.finderdom.pl/en)
 - Zamówić wycenę nieruchomości PDF (10 zł): https://www.finderdom.pl/wycena
-- Ustawić alerty e-mail o nowych ofertach, zobaczyć historię ceny na wszystkich portalach, archiwum ofert prywatnych (90 dni, z telefonem).
+- Ustawić alerty e-mail o nowych ofertach — sprawdzane CO 1 MINUTĘ, e-mail przychodzi w ciągu minuty od pojawienia się ogłoszenia (6:00–23:00); zobaczyć historię ceny na wszystkich portalach, archiwum ofert prywatnych (90 dni, z telefonem).
 
 ## Cennik (aktualny od listopada 2026)
 

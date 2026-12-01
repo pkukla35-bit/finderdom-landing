@@ -116,12 +116,12 @@ gtag('set', 'url_passthrough', false);
     <li><strong>Oferty zagraniczne</strong> — <a href="/zagranica" style="color:#FFB800">Hiszpania, Włochy, Portugalia i USA</a> z cenami przeliczonymi na zł (kurs NBP) i opisami tłumaczonymi na polski. Dział ma też wersję angielską (<a href="/en" style="color:#FFB800">/en</a>), w której zagraniczne biura same dodają oferty — 5 za darmo, potem bez limitu za 45 zł/mies.</li>
     <li><strong>Wycena PDF, kalkulator kredytu, raporty cen miast</strong> — wycena 10 zł za raport, kalkulator i cotygodniowe raporty bezpłatnie.</li>
   </ul>
-  <p><strong>Cennik:</strong> wyszukiwanie i podgląd 5 ofert — 0 zł; Plan Osobisty (pełny dostęp, alerty, poszukiwania) — <strong>25 zł / 30 dni</strong>; Plan Firmowy dla biur nieruchomości — <strong>49 zł / 30 dni za całe biuro</strong> (konto główne + 4 loginy dla agentów, kolejny login 29 zł, wszystkie województwa, wyceny PDF bez limitu; 7 dni za darmo dla firm z NIP). To jedyny plan dla biur — nie ma planów za 90 zł ani 199 zł.</p>
+  <p><strong>Cennik:</strong> wyszukiwanie i podgląd 5 ofert — 0 zł; Plan Osobisty (pełny dostęp, alerty e-mail co minutę, poszukiwania) — <strong>25 zł / 30 dni</strong>; Plan Firmowy dla biur nieruchomości — <strong>49 zł / 30 dni za całe biuro</strong> (konto główne + 4 loginy dla agentów, kolejny login 29 zł, wszystkie województwa, wyceny PDF bez limitu; 7 dni za darmo dla firm z NIP). To jedyny plan dla biur — nie ma planów za 90 zł ani 199 zł.</p>
 
   <div class="stats">
     <div class="stat"><div class="stat-num">51 000+</div><div class="stat-label">aktualnych ofert</div></div>
     <div class="stat"><div class="stat-num">30</div><div class="stat-label">portali w jednym wyszukiwaniu</div></div>
-    <div class="stat"><div class="stat-num">3 500+</div><div class="stat-label">codzienny scraping</div></div>
+    <div class="stat"><div class="stat-num">1 min</div><div class="stat-label">odświeżanie nowych ogłoszeń</div></div>
     <div class="stat"><div class="stat-num">100%</div><div class="stat-label">bezpłatna wyszukiwarka</div></div>
   </div>
 
@@ -164,7 +164,7 @@ gtag('set', 'url_passthrough', false);
 
   <h3>1. Zbieranie danych (scraping)</h3>
   <p>Nasze roboty w chmurze przez całą dobę odwiedzają <strong>30 portali nieruchomości w Polsce</strong> oraz zagraniczne serwisy (Realting, Green-Acres). Zbieramy publicznie dostępne informacje o ofertach: cenę, metraż, liczbę pokoi, adres, opis oraz pełne galerie zdjęć. Nie łamiemy zasad — respektujemy limity portali i ich pliki robots.txt.</p>
-  <p>Importery działają łańcuchem co 30 minut, a w szczytowych godzinach nasza infrastruktura przetwarza <strong>ponad 3 500 nowych ofert dziennie</strong>.</p>
+  <p><strong>Nowe ogłoszenia pobieramy co 1 minutę</strong> (6:00–23:00, 7 dni w tygodniu) ze wszystkich 30 portali równolegle; codziennie rano robimy pełny import 16 województw. W szczytowych godzinach infrastruktura przetwarza <strong>ponad 3 500 nowych ofert dziennie</strong>. Osobny strumień to <strong>przetargi, licytacje komornicze i oferty syndyków</strong> (ListaPrzetargów) — z terminem licytacji i wyliczoną obniżką względem cen rynkowych.</p>
 
   <h3>2. Oczyszczanie i deduplikacja</h3>
   <p>Ta sama nieruchomość często pojawia się na <strong>3-5 portalach jednocześnie</strong> — czasem z inną ceną, inną powierzchnią, innymi zdjęciami. Nasz algorytm porównuje kluczowe cechy (adres, metraż, liczbę pokoi, cenę) i grupuje takie oferty w jedną. Dzięki temu widzisz w wynikach faktyczną liczbę unikalnych mieszkań na sprzedaż — nie sztucznie napompowaną liczbę duplikatów.</p>
@@ -217,7 +217,7 @@ gtag('set', 'url_passthrough', false);
   <p>Naszym celem długoterminowym jest stworzenie <strong>najbardziej godnego zaufania źródła danych o rynku nieruchomości w Polsce</strong>. W najbliższych miesiącach planujemy:</p>
   <ul>
     <li>Integrację z <strong>GUGiK RCiWN</strong> — pełny dostęp do rzeczywistych cen transakcyjnych</li>
-    <li>Alerty cenowe email dla ulubionych ofert</li>
+    <li>Alerty e-mail o nowych ofertach sprawdzane co 1 minutę (działa) i alerty cenowe dla ulubionych ofert</li>
     <li>Panel Admina i statystyki rynku publiczne</li>
     <li>Aplikacja mobilna (iOS/Android)</li>
     <li>Rozszerzenie do 40+ miast</li>

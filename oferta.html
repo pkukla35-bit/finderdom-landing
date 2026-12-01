@@ -487,7 +487,7 @@ gtag('set', 'url_passthrough', false);
 
     <div class="alert-card">
       <h4>🔔 Alert: nowe podobne oferty</h4>
-      <p id="alertDesc">Codziennie rano sprawdzamy nowe ogłoszenia ze wszystkich portali i wysyłamy te, które pasują.</p>
+      <p id="alertDesc">Nowe ogłoszenia ze wszystkich portali sprawdzamy co 1 minutę i od razu wysyłamy te, które pasują.</p>
       <input type="email" class="alert-input" placeholder="twoj@email.pl" id="alertEmail" autocomplete="email">
       <button class="alert-btn" id="alertBtn">Ustaw alert</button>
       <div id="alertMsg" style="display:none;margin-top:10px;font-size:13px;line-height:1.5"></div>
@@ -2144,7 +2144,7 @@ async function renderOffer(l, all) {
     `Cena: ${l.price_display} (${l.price_pm2_display}).`;
 
   // Alert desc
-  el('alertDesc').textContent = `Codziennie rano sprawdzamy nowe ogłoszenia ze wszystkich portali. Kryteria: ${TYPE_LABEL[l.type]}, ${l.city}, do ${fmt(Math.round(l.price * 1.1))} zł.`;
+  el('alertDesc').textContent = `Nowe ogłoszenia sprawdzamy co 1 minutę i od razu wysyłamy pasujące. Kryteria: ${TYPE_LABEL[l.type]}, ${l.city}, do ${fmt(Math.round(l.price * 1.1))} zł.`;
 
   // Similar offers — priorytet: promień lokalny (5km mieszkania / 8km domy+działki) → miasto → cena
   // 🔒 Pomiń dla free-userów (widzą lockSim CTA zamiast)

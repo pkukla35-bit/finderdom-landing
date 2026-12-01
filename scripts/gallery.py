@@ -233,7 +233,8 @@ def _houser(html: str) -> List[str]:
 
 
 EXTRACTORS.update({
-    # houser: zdjęcia oferty występują wielokrotnie (slider + miniatury), karty „podobnych ofert” raz
+    "nporta": lambda h: _dedupe([("https://nporta.pl/" + u.lstrip("/")) if not u.startswith("http") else u
+                                 for u in re.findall(r'<a href="([^"]+)"[^>]*data-lightbox="classified_photos"', h)])[:MAX_IMAGES],
     "houser": _houser,
     "kazo": _kazo,
     "komercyjne": _komercyjne,

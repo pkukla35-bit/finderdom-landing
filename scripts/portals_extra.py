@@ -185,21 +185,80 @@ def parse_netdomy(html: str) -> List[Dict[str, Any]]:
     return out
 
 
+# ───────────── syndykaukcje.pl (WordPress/Listivo) — sprzedaż przez syndyków; SSR, 36 kart, kategorie /nieruchomosci/ i /dzialki-i-grunty/ ─────────────
+# Lista kategorii nie ma paginacji (strona 2 → 404) i sortuje od najnowszych → tylko 1. strona (pętla minutowa dobiera nowe na bieżąco).
+# Kategoria „nieruchomości” jest mieszana (mieszkania, domy, lokale, udziały) — rodzaj z tytułu/opisu (_prop). Dotyczy tylko sprzedaży.
+def url_syndykaukcje(prop, trans, city, page):
+    if trans != "sprzedaz" or page > 1 or prop not in ("dom", "dzialka"): return None   # dom → lista „nieruchomości” (mieszane), dzialka → „działki i grunty”
+    return "https://syndykaukcje.pl/lista-ogloszen/" + ("dzialki-i-grunty/" if prop == "dzialka" else "nieruchomosci/")
+
+
+def _sa_prop(blob: str, default: str) -> str:
+    b = blob.lower()
+    if re.search(r"\b(lokal(?:u|e)? mieszkaln|mieszkani|kawalerk|apartament)", b): return "mieszkanie"
+    if re.search(r"\b(dom(?:u|em|ów|y)?\b|budynek mieszkaln|bliźniak|segment|zabudowan[aey]? (?:domem|budynkiem mieszkalnym))", b): return "dom"
+    if re.search(r"\b(działk|dzialk|grunt|nieruchomość gruntowa niezabudowana|rol[ny]|orn[ay]|las\b|leśn)", b): return "dzialka"
+    if re.search(r"\b(lokal(?:u|e)? (?:użytkow|usługow|handlow|biurow)|hal[aąię]|magazyn|biur|pawilon|kamienic|hotel|pensjonat|obiekt|zakład|nieruchomość komercyjn)", b): return "lokal"
+    return default
+
+
+def _sa_price(s: str) -> Optional[float]:
+    d = re.sub(r"[^\d]", "", (s or "").split(",")[0])   # „1.182.000 zł” / „90.400 zł” — kropki tysięczne
+    return float(d) if d else None
+
+
+def _sa_area(blob: str) -> Optional[float]:
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:m²|m2|mkw\.?|m kw\.?)", blob, re.I)
+    if m: return float(m.group(1).replace(",", "."))
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*ha\b", blob, re.I)
+    return float(m.group(1).replace(",", ".")) * 10000 if m else None
+
+
+def parse_syndykaukcje(html: str) -> List[Dict[str, Any]]:
+    out = []
+    html = re.sub(r"<svg.*?</svg>", "", html, flags=re.S)
+    for c in re.split(r'<a class="listivo-listing-card-row-v2', html)[1:]:
+        u = re.search(r'href="(https://syndykaukcje\.pl/ogloszenia/[^"]+)"', c); mid = re.search(r':model-id="(\d+)"', c)
+        t = re.search(r'listivo-listing-card-row-v2__name[^>]*>(.*?)</h3>', c, re.S)
+        if not (u and mid and t): continue
+        cat = re.search(r'listivo-listing-card-row-v2__category">\s*([^<]+?)\s*<', c)
+        addr = re.search(r'listivo-listing-card-address-selector">\s*([^<]+?)\s*<', c)
+        desc = re.search(r'listivo-listing-card-description-selector">(.*?)</div>', c, re.S)
+        price = re.search(r'listivo-listing-card-value-selector">\s*([^<]+?)\s*<', c)
+        img = re.search(r'data-srcset="(https://syndykaukcje\.pl/wp-content/uploads/[^"\s]+)', c)
+        title, d = _txt(t.group(1)), _txt(desc.group(1)) if desc else ""
+        d = re.sub(r"\s*\[&hellip;\]\s*$|\s*\[…\]\s*$|\s*…\s*$", "", d)
+        parts = [p.strip() for p in _txt(addr.group(1)).split(",") if p.strip()] if addr else []
+        loc0 = parts[0] if parts and not re.search(r"pol(?:and|ska)|voivodeship|województwo", parts[0], re.I) else None
+        if not loc0:   # 1/3 kart bez adresu → miejscowość z tytułu: „… – Trzebnica, ul. Polna”, „Lokal mieszkalny Łódź ul. …”, „… w Radomiu przy ul.”
+            mt = re.search(r"[–—-]\s*([A-ZŁŚŻŹĆĄĘÓŃ][\wąęółśżźćń]+(?: [A-ZŁŚŻŹĆĄĘÓŃ][\wąęółśżźćń]+)?)\s*(?:,|$| ul\.)", title) or \
+                 re.search(r"\b([A-ZŁŚŻŹĆĄĘÓŃ][\wąęółśżźćń]{2,}(?: [A-ZŁŚŻŹĆĄĘÓŃ][\wąęółśżźćń]+)?)\s+(?:ul\.|przy ul\.|al\.)", title)
+            if mt and mt.group(1) not in ("Syndyk", "Sprzedam", "Lokal", "Dom", "Mieszkanie", "Udział"): loc0 = mt.group(1)
+        default = "dzialka" if cat and "dzia" in cat.group(1).lower() else "dom"
+        blob = f"{title} {d}"
+        out.append({"id": mid.group(1), "url": u.group(1), "title": title if "syndyk" in title.lower() else f"Syndyk: {title}",
+                    "price": _sa_price(price.group(1)) if price else None, "area": _sa_area(blob), "rooms": None, "floor": None,
+                    "image": img.group(1).replace("-360x320.", "-720x640.") if img else None, "district": None, "street": None, "loc0": loc0,
+                    "desc": d, "seller": "przetarg", "auction_kind": "syndyk", "_prop": _sa_prop(blob, default), "_trans": "sprzedaz"})
+    return out
+
+
 EXTRA_PORTALS = {
+    "syndykaukcje": {"url": url_syndykaukcje, "parse": parse_syndykaukcje},
     "nporta": {"url": url_nporta, "parse": parse_nporta},
     "houser": {"url": url_houser, "parse": parse_houser},
     "kazo": {"url": url_kazo, "parse": parse_kazo},
     "komercyjne": {"url": url_komercyjne, "parse": parse_komercyjne},
     "netdomy": {"url": url_netdomy, "parse": parse_netdomy},
 }
-CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl")
+CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl", "syndykaukcje.pl")
 
 
 def register(scrape_portals_module) -> None:
     global sp
     sp = scrape_portals_module
     sp.PORTALS.update(EXTRA_PORTALS)
-    sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy"}
+    sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy", "syndykaukcje"}
     sp.PORTAL_CHAIN["morizon"] += ["nporta", "houser"]
     sp.PORTAL_CHAIN["domiporta"] += ["kazo", "netdomy"]
-    sp.PORTAL_CHAIN["gratka"] += ["komercyjne"]
+    sp.PORTAL_CHAIN["gratka"] += ["komercyjne", "syndykaukcje"]

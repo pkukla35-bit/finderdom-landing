@@ -240,6 +240,9 @@ EXTRACTORS.update({
     "komercyjne": _komercyjne,
     "netdomy": lambda h: _dedupe([u for u in re.findall(r'https://netdomy\.pl/wp-content/uploads/\d{4}/\d{2}/[^"\s]+\.(?:webp|jpe?g)', h)
                                   if not re.search(r"-\d+x\d+\.|logo|mapa|avatar", u, re.I)])[:MAX_IMAGES],
+    # syndykaukcje.pl (Listivo): slajdy <lst-gallery> data-url= — poza blokiem są zdjęcia „podobnych ogłoszeń”
+    "syndykaukcje": lambda h: _dedupe(re.findall(r'data-url="(https://syndykaukcje\.pl/wp-content/uploads/[^"]+)"',
+                                                 (re.search(r"<lst-gallery.*?</lst-gallery>", h, re.S) or re.search(r"$", h)).group(0)))[:MAX_IMAGES],
 })
 
 

@@ -884,7 +884,7 @@ def fetch_cffi(url: str) -> Optional[str]:
 
 
 def fetch(url: str) -> Optional[str]:
-    if any(h in url for h in ("okolica.pl", "krn.pl", "allegrolokalnie.pl", "sprzedajemy.pl", "lento.pl")):
+    if any(h in url for h in ("okolica.pl", "krn.pl", "allegrolokalnie.pl", "sprzedajemy.pl", "lento.pl", "nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl")):
         return fetch_cffi(url)
     for _ in range(3):
         try:
@@ -928,7 +928,8 @@ def guess_city(portal: str, it: Dict[str, Any]) -> Optional[str]:
         return toks[0] if toks and toks[0] else None
     elif portal == "listaprzetargow":
         return (it.get("loc0") or "").strip() or None   # „Radom, Południe” → Radom
-    elif portal in ("okolica", "krn", "allegrolokalnie", "sprzedajemy", "lento", "homeportal", "domy", "klikmapa", "szybko", "domplace", "mojelokum"):
+    elif portal in ("okolica", "krn", "allegrolokalnie", "sprzedajemy", "lento", "homeportal", "domy", "klikmapa", "szybko", "domplace", "mojelokum",
+                    "nporta", "houser", "kazo", "komercyjne", "netdomy"):
         t = (it.get("loc0") or "").strip()              # okolica: „Szczecin, Dąbie, ul. X”; krn: addressLocality; allegro: <address>
         return (t.title() if t.islower() else t) or None
     return None
@@ -1401,6 +1402,10 @@ PORTALS["krosno24"] = {"url": url_krosno24, "parse": parse_krosno24}
 PORTALS["tarnowiak"] = {"url": url_tarnowiak, "parse": parse_tarnowiak}
 NATIONAL_LIST_PORTALS |= {"portalenieruchomosci", "krosno24", "tarnowiak"}
 PORTAL_CHAIN["gratka"] += ["portalenieruchomosci", "krosno24", "tarnowiak"]
+
+# ═══════════════ 1.12: nporta, houser, kazo, komercyjne, netdomy — scripts/portals_extra.py ═══════════════
+import portals_extra  # noqa: E402
+portals_extra.register()
 
 
 if __name__ == "__main__":

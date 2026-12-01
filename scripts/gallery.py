@@ -201,6 +201,47 @@ def extract_gallery(portal: str, html: str) -> List[str]:
         return _og_image(html)
 
 
+# 1.12: nporta/houser/kazo/komercyjne/netdomy (scripts/portals_extra.py)
+def _kazo(html: str) -> List[str]:
+    """Zdjęcia oferty mają wspólny sufiks „,<grupa>” (np. ,236060) — bierzemy grupę z og:image, pomijając „podobne oferty”; największy wariant rozmiaru."""
+    og = _og_image(html); grp = re.search(r",(\d+)\.(?:webp|jpe?g)$", og[0]) if og else None
+    best: Dict[str, tuple] = {}
+    for w, h, name in re.findall(r'https://st-kazo\.pl/images/(\d+)x(\d+)/([^"\s]+\.(?:webp|jpe?g))', html):
+        if grp and not name.endswith(f",{grp.group(1)}.{name.rsplit('.', 1)[-1]}"): continue
+        key = name.rsplit(".", 1)[0]
+        if int(w) * int(h) > best.get(key, (0, ""))[0]:
+            best[key] = (int(w) * int(h), f"https://st-kazo.pl/images/{w}x{h}/{name}")
+    return _dedupe([v[1] for v in best.values()])[:MAX_IMAGES]
+
+
+def _komercyjne(html: str) -> List[str]:
+    out = []
+    for b64 in re.findall(r'http://img\d\.komercyjne\.pl/thumbnail/([A-Za-z0-9=_-]+)/\d+/\d+/\d/thumbnail\.jpg', html):
+        out.append(f"http://img1.komercyjne.pl/thumbnail/{b64}/800/600/4/thumbnail.jpg")
+    return _dedupe(out)[:MAX_IMAGES]
+
+
+def _houser(html: str) -> List[str]:
+    """Galeria oferty = pierwsza zwarta grupa adresów storage/listings/gallery w <body> (odstęp < 5000 znaków); dalej karty „podobnych”."""
+    ms = [(m.start(), m.group(0)) for m in re.finditer(r'https://houser\.pl/storage/listings/gallery/[A-Za-z0-9]+\.(?:webp|jpe?g)', html)]
+    body = [x for x in ms if x[0] > html.find("<body")]
+    out, last = [], None
+    for pos, u in body:
+        if last is not None and pos - last > 5000 and len(set(out)) > 1: break
+        out.append(u); last = pos
+    return _dedupe(out or _og_image(html))[:MAX_IMAGES]
+
+
+EXTRACTORS.update({
+    # houser: zdjęcia oferty występują wielokrotnie (slider + miniatury), karty „podobnych ofert” raz
+    "houser": _houser,
+    "kazo": _kazo,
+    "komercyjne": _komercyjne,
+    "netdomy": lambda h: _dedupe([u for u in re.findall(r'https://netdomy\.pl/wp-content/uploads/\d{4}/\d{2}/[^"\s]+\.(?:webp|jpe?g)', h)
+                                  if not re.search(r"-\d+x\d+\.|logo|mapa|avatar", u, re.I)])[:MAX_IMAGES],
+})
+
+
 def _fetch(url: str):
     global _SESSION
     if _SESSION is None:

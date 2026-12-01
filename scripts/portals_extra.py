@@ -1,0 +1,201 @@
+"""
+Nowe portale 1.12.2026 (zgłoszone przez użytkownika): nporta.pl, houser.pl, kazo.pl, komercyjne.pl, netdomy.pl.
+Rejestrowane w scrape_portals.PORTALS (import na końcu scrape_portals.py). Format kart jak w pozostałych parserach:
+id, url, title, price, area, rooms, image, district, loc0 (miejscowość), desc, seller, _prop/_trans (gdy lista mieszana).
+
+Pominięte celowo: oferty-dom.pl / 5ive.pl (lista wymaga tokena sesji JS „region” z func.php), dobryadres.pl (lista pusta bez JS,
+RSS z kwietnia), dillo.pl (lista ładowana POST-em do wylistuj-ogloszenia.php — do rozpoznania), rynekpierwotny.pl (Cloudflare,
+inwestycje deweloperskie — inny model danych niż ogłoszenie).
+"""
+import json, re
+from typing import Any, Dict, List, Optional
+
+import scrape_portals as sp
+
+_txt, _money = sp._txt, sp._money
+
+
+def _tags_trans(blob: str) -> Optional[str]:
+    b = blob.lower()
+    if re.search(r"wynaj|do wynajęcia|na wynajem|dzierżaw", b): return "wynajem"
+    if re.search(r"sprzeda", b): return "sprzedaz"
+    return None
+
+
+# ───────────── nporta.pl — SSR, 20 kart/str., ?sort=newest, category 1/3/12/5, transaction_type SELL/RENT ─────────────
+_NP_CAT = {"mieszkanie": "1", "dom": "3", "dzialka": "12", "lokal": "5"}
+
+
+def url_nporta(prop, trans, city, page):
+    tt = "RENT" if trans == "wynajem" else "SELL"
+    return f"https://nporta.pl/ogloszenia?category={_NP_CAT[prop]}&transaction_type={tt}&sort=newest&view=list&limit=20&page={page}"
+
+
+def parse_nporta(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for m in re.finditer(r'<article class="v4-card[^"]*" data-map-offer="(\d+)">(.*?)</article>', html, re.S):
+        oid, c = m.group(1), m.group(2)
+        u = re.search(r'href="(https://nporta\.pl/\d+-[^"#]+)"', c); t = re.search(r"<h3><a[^>]*>(.*?)</a></h3>", c, re.S)
+        img = re.search(r'<img src="([^"]+)"', c); loc = re.findall(r'v4-location[^>]*>.*?<a[^>]*>([^<]+)</a>', c, re.S)
+        price = re.search(r'v4-price">([^<]+)<', c); area = re.search(r'Pow\. użytkowa</dt>.*?<span>([^<]+)</span>', c, re.S)
+        rooms = re.search(r'Liczba pokoi</dt>.*?<span>\s*(\d+)', c, re.S); floor = re.search(r'Piętro[^<]*</dt>.*?<span>\s*(-?\d+)', c, re.S)
+        if not (u and t): continue
+        src = img.group(1) if img else None
+        if src and not src.startswith("http"): src = "https://nporta.pl/" + src.lstrip("/")
+        out.append({"id": oid, "url": u.group(1), "title": _txt(t.group(1)), "price": _money(price.group(1)) if price else None,
+                    "area": _money(area.group(1)) if area else None, "rooms": int(rooms.group(1)) if rooms else None,
+                    "floor": int(floor.group(1)) if floor else None, "image": src if src and "no_image" not in src else None,
+                    "district": None, "street": None, "loc0": _txt(loc[0]) if loc else None, "desc": "", "seller": None})
+    return out
+
+
+# ───────────── houser.pl — ItemList JSON-LD (RealEstateListing) + karta Tailwind; 10/str., ?page=N ─────────────
+_HS_SEG = {"mieszkanie": "mieszkania", "dom": "domy", "dzialka": "dzialki", "lokal": "lokale-uslugowe"}
+
+
+_HS_PROP = {v: k for k, v in _HS_SEG.items()}
+
+
+def url_houser(prop, trans, city, page):
+    if prop != "mieszkanie": return None   # /sprzedaz i /do-wynajecia to listy wszystkich typów (rodzaj z URL oferty) — jedno pobranie na transakcję
+    return f"https://houser.pl/{'do-wynajecia' if trans == 'wynajem' else 'sprzedaz'}" + (f"?page={page}" if page > 1 else "")
+
+
+def parse_houser(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+        try:
+            d = json.loads(m.group(1))
+        except Exception:
+            continue
+        if d.get("@type") != "ItemList": continue
+        for el in d.get("itemListElement") or []:
+            it = el.get("item") or {}
+            u = it.get("url") or ""
+            mid = re.search(r"-([a-z0-9]{4,})$", u)
+            if not u or not mid: continue
+            path = u.replace("https://houser.pl", "")
+            i = html.find(f'href="{path}"'); win = html[i:i + 6000] if i >= 0 else ""
+            city = re.search(r'class="truncate uppercase">([^<]+)<', win)
+            specs = [_txt(x) for x in re.findall(r'leading-none truncate[^>]*>([^<]+)<', win)] or [_txt(x) for x in re.findall(r'text-\[13px\] font-medium[^>]*>([^<]+)<', win)]
+            area = next((_money(s) for s in specs if "m²" in s or "m2" in s), None)
+            rooms = next((int(re.search(r"\d+", s).group()) for s in specs if re.search(r"pok", s) and re.search(r"\d+", s)), None)
+            seg = u.split("/")[3] if u.count("/") >= 4 else ""
+            if seg not in _HS_PROP: continue
+            out.append({"id": mid.group(1), "url": u, "title": _txt(it.get("name") or ""), "price": sp._num((it.get("offers") or {}).get("price")), "_prop": _HS_PROP[seg],
+                        "area": area, "rooms": rooms, "floor": None, "image": it.get("image"), "district": None, "street": None,
+                        "loc0": _txt(city.group(1)).title() if city else None, "desc": "", "seller": None})
+    return out
+
+
+# ───────────── kazo.pl — listy per miasto (/mieszkania/{slug}?sort=newest), 20+ kart, sprzedaż+wynajem razem (tag na karcie) ─────────────
+_KZ_SEG = {"mieszkanie": "mieszkania", "dom": "domy", "dzialka": "dzialki", "lokal": "lokale-uzytkowe"}
+_KZ_SLUG = {"krakow": "krakow_krakow", "lodz": "lodz_lodz", "poznan": "poznan_poznan", "szczecin": "szczecin_szczecin", "gdynia": "gdynia_gdynia",
+            "gdansk": "gdansk", "bydgoszcz": "bydgoszcz", "torun": "torun_torun", "rzeszow": "rzeszow_rzeszow", "olsztyn": "olsztyn_olsztyn",
+            "opole": "opole_opole", "kielce": "kielce_kielce", "lublin": "lublin_lublin", "bialystok": "bialystok_bialystok", "katowice": "katowice"}
+_kz_rot = {"i": 0}
+
+
+def url_kazo(prop, trans, city, page):
+    if trans == "wynajem": return None   # lista mieszana — jedno pobranie daje sprzedaż i wynajem (_trans z tagu karty)
+    slug = sp.city_slug(city)
+    if slug in ("polska", city.get("voi")):   # pętla minutowa / tryb regionów: rotacja po 20 miastach
+        c = sp.CITIES[_kz_rot["i"] % len(sp.CITIES)]; _kz_rot["i"] += 1; slug = sp.city_slug(c)
+    slug = _KZ_SLUG.get(slug, slug)
+    return f"https://kazo.pl/{_KZ_SEG[prop]}/{slug}?sort=newest" + (f"&page={page}" if page > 1 else "")
+
+
+def parse_kazo(html: str) -> List[Dict[str, Any]]:
+    out = []
+    html = re.sub(r"<svg.*?</svg>", "", html, flags=re.S)
+    for c in re.split(r'<li class="listingCard result', html)[1:]:
+        u = re.search(r'href="(https://kazo\.pl/[a-z0-9-]+,(\d+))"', c); t = re.search(r'listingCardTitle">\s*<a[^>]*>(.*?)</a>', c, re.S)
+        if not (u and t): continue
+        imgs = re.findall(r'data-lazy="(https://st-kazo\.pl/images/[^"]+)"', c)
+        price = re.search(r'estate_price">([^<]+)<', c); area = re.search(r'listingCardStatValue area">([^<]+)<', c)
+        loc = re.search(r'listingCardLocation[^>]*>.*?</i>\s*([^<]+?)\s*(?:<span|</p>)', c, re.S)
+        dist = re.search(r'listingCardLocation.*?<a[^>]*>\s*([^<]+?)\s*</a>', c, re.S)
+        tags = [_txt(x) for x in re.findall(r'listingCardTag">([^<]+)<', c)]
+        rooms = next((int(re.search(r"\d+", x).group()) for x in tags if re.search(r"\d+\s*pok", x)), 1 if "kawalerka" in tags else None)
+        desc = re.search(r'estate_description">(.*?)</p>', c, re.S)
+        out.append({"id": u.group(2), "url": u.group(1), "title": _txt(t.group(1)), "price": _money(price.group(1)) if price else None,
+                    "area": _money(area.group(1).replace("<sup>2</sup>", "")) if area else None, "rooms": rooms, "floor": None,
+                    "image": imgs[0] if imgs else None, "images": imgs[:20], "district": _txt(dist.group(1)) if dist else None, "street": None,
+                    "loc0": _txt(loc.group(1)) if loc else None, "desc": _txt(desc.group(1)) if desc else "", "seller": None,
+                    "_trans": _tags_trans(" ".join(tags)) or "sprzedaz"})
+    return out
+
+
+# ───────────── komercyjne.pl (grupa Morizon-Gratka, jak domy.pl) — tylko lokale; lista ogólnopolska, sort po dacie ─────────────
+def url_komercyjne(prop, trans, city, page):
+    if prop != "lokal": return None
+    tr = "&ps%5Btransaction%5D=2" if trans == "wynajem" else "&ps%5Btransaction%5D=1"
+    return f"https://komercyjne.pl/lokale---pl?ps%5Bsort_order%5D=date&ps%5Bsort_asc%5D=0&limit=25&page={page}{tr}"
+
+
+def parse_komercyjne(html: str) -> List[Dict[str, Any]]:
+    out = []
+    for c in re.split(r'class="propertyBox(?![A-Za-z])', html)[1:]:
+        c = c[:8000]
+        u = re.search(r'href="(https://komercyjne\.pl/[a-z0-9_-]+,,(\d+))"', c)
+        if not u: continue
+        loc = re.search(r'<a class="property_link"[^>]*>([^<]+)</a>', c); price = re.search(r'<span class="price">\s*<b>\s*([^<]+?)\s*</b>', c, re.S)
+        area = re.search(r'<span class="area"><strong>([^<]+)</strong>', c); typ = re.search(r'<span class="type">\s*<strong>\s*([^<]+?)\s*</strong>', c, re.S)
+        img = re.search(r'<img[^>]+src="(http[^"]+/thumbnail\.jpg)"', c); desc = re.search(r'<div class="description">\s*(.*?)\s*</div>', c, re.S)
+        parts = [p.strip() for p in (_txt(loc.group(1)) if loc else "").split(",")]
+        if len(parts) > 1 and parts[0].islower(): parts = parts[1:]   # „mikołowski, Mikołów” → powiat na początku
+        t = _txt(typ.group(1)) if typ else "Lokal"
+        out.append({"id": u.group(2), "url": u.group(1), "title": f"{t} — {parts[0]}" if parts and parts[0] else t, "price": _money(price.group(1)) if price else None,
+                    "area": _money(area.group(1)) if area else None, "rooms": None, "floor": None, "image": img.group(1) if img else None,
+                    "district": parts[1] if len(parts) > 1 else None, "street": parts[2] if len(parts) > 2 else None, "loc0": parts[0] if parts else None,
+                    "desc": _txt(desc.group(1)) if desc else "", "seller": "posrednik", "_trans": _tags_trans(t) or None})
+    return out
+
+
+# ───────────── netdomy.pl (WordPress, real-estate-manager) — /oferty/{kat}-na-{sprzedaz|wynajem}/page/N ─────────────
+_ND_SEG = {"mieszkanie": "mieszkania", "dom": "domy", "dzialka": "dzialki", "lokal": "lokale"}
+
+
+def url_netdomy(prop, trans, city, page):
+    if not (prop == "dom" and trans == "sprzedaz"): return None   # serwis ma tylko kategorię „domy na sprzedaż”
+    return f"https://netdomy.pl/oferty/{_ND_SEG[prop]}-na-{'wynajem' if trans == 'wynajem' else 'sprzedaz'}/" + (f"page/{page}/" if page > 1 else "")
+
+
+def parse_netdomy(html: str) -> List[Dict[str, Any]]:
+    out = []
+    html = re.sub(r"<svg.*?</svg>", "", html, flags=re.S)
+    for m in re.finditer(r'<article class="[^"]*ndf-property-card[^"]*" aria-labelledby="ndf-property-title-(\d+)-\d+">(.*?)</article>', html, re.S):
+        oid, c = m.group(1), m.group(2)
+        u = re.search(r'href="(https://netdomy\.pl/nieruchomosci/[^"]+)"', c); t = re.search(r'ndf-card-title">(.*?)</h2>', c, re.S)
+        if not (u and t): continue
+        img = re.search(r'<img[^>]+src="([^"]+)"', c); loc = re.search(r'ndf-card-location"><span>([^<]+)</span>', c)
+        price = re.search(r'rem-price-amount">([\d\s\xa0]+)', c)
+        det = {_txt(k).lower(): _txt(v) for k, v in re.findall(r'<li title="[^"]*">\s*<span><small>([^<]+)</small><strong>([^<]+)</strong>', c)}
+        area = next((_money(v) for k, v in det.items() if k.startswith("powierzchnia")), None)
+        plot = det.get("działka"); rooms = det.get("pokoje")
+        parts = [p.strip() for p in (_txt(loc.group(1)) if loc else "").split("·")]
+        it = {"id": oid, "url": u.group(1), "title": _txt(t.group(1)), "price": _money(price.group(1)) if price else None, "area": area,
+              "rooms": int(re.search(r"\d+", rooms).group()) if rooms and re.search(r"\d+", rooms) else None, "floor": None,
+              "image": img.group(1) if img else None, "district": parts[1] if len(parts) > 1 else None, "street": None,
+              "loc0": parts[0] if parts and parts[0] else None, "desc": "", "seller": None}
+        if plot and _money(plot): it["plot_area_m2"] = _money(plot)
+        out.append(it)
+    return out
+
+
+EXTRA_PORTALS = {
+    "nporta": {"url": url_nporta, "parse": parse_nporta},
+    "houser": {"url": url_houser, "parse": parse_houser},
+    "kazo": {"url": url_kazo, "parse": parse_kazo},
+    "komercyjne": {"url": url_komercyjne, "parse": parse_komercyjne},
+    "netdomy": {"url": url_netdomy, "parse": parse_netdomy},
+}
+CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl")
+
+
+def register() -> None:
+    sp.PORTALS.update(EXTRA_PORTALS)
+    sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy"}
+    sp.PORTAL_CHAIN["morizon"] += ["nporta", "houser"]
+    sp.PORTAL_CHAIN["domiporta"] += ["kazo", "netdomy"]
+    sp.PORTAL_CHAIN["gratka"] += ["komercyjne"]

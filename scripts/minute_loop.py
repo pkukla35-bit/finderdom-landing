@@ -37,10 +37,10 @@ SHARD_ORDER = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("dzialka", "spr
 # przydział portali do shardów (zbalansowany liczbą żądań / wolnością portalu). Workflow ma max-parallel: 4 → 4 shardy pracują,
 # 5. job matrycy („dom wynajem”) kończy się od razu (inaczej czekałby w kolejce 85 min i jechał przesunięty o cykl).
 SHARDS = [
-    ["otodom", "listaprzetargow", "krosno24", "szybko", "okolica"],
-    ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento"],
-    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie"],
-    ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci"],
+    ["otodom", "listaprzetargow", "krosno24", "szybko", "okolica", "nporta", "komercyjne"],
+    ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento", "houser"],
+    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie", "kazo"],
+    ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci", "netdomy"],
     [],
 ]
 SLOW = {"domy": 2.0, "krn": 2.5, "okolica": 1.5, "allegrolokalnie": 1.0, "lento": 1.0, "sprzedajemy": 1.0}   # pauza między combo

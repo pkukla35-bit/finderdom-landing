@@ -1405,7 +1405,7 @@ PORTAL_CHAIN["gratka"] += ["portalenieruchomosci", "krosno24", "tarnowiak"]
 
 # ═══════════════ 1.12: nporta, houser, kazo, komercyjne, netdomy — scripts/portals_extra.py ═══════════════
 import portals_extra  # noqa: E402
-portals_extra.register()
+portals_extra.register(sys.modules[__name__])
 
 
 if __name__ == "__main__":

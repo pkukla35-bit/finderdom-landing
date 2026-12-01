@@ -10,9 +10,11 @@ inwestycje deweloperskie — inny model danych niż ogłoszenie).
 import json, re
 from typing import Any, Dict, List, Optional
 
-import scrape_portals as sp
+sp = None   # moduł scrape_portals — wstrzykiwany w register() (import zwrotny przy uruchomieniu scrape_portals jako __main__ dawał cykl)
 
-_txt, _money = sp._txt, sp._money
+
+def _txt(x): return sp._txt(x)
+def _money(x): return sp._money(x)
 
 
 def _tags_trans(blob: str) -> Optional[str]:
@@ -193,7 +195,9 @@ EXTRA_PORTALS = {
 CFFI_HOSTS = ("nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl")
 
 
-def register() -> None:
+def register(scrape_portals_module) -> None:
+    global sp
+    sp = scrape_portals_module
     sp.PORTALS.update(EXTRA_PORTALS)
     sp.NATIONAL_LIST_PORTALS |= {"nporta", "houser", "komercyjne", "netdomy"}
     sp.PORTAL_CHAIN["morizon"] += ["nporta", "houser"]

@@ -1569,6 +1569,7 @@ function applyScrapedData(d, append) {
       // — to samo ogłoszenie, inny portal, inny tytuł i inna miejscowość. Pomijamy rynek pierwotny (deweloper ma
       // wiele identycznych mieszkań w jednej cenie — to NIE są duplikaty).
       const fpMap = new Map();
+      const titleMap = new Map();   // 1.12: cena|miasto|tytuł — dla rekordów bez metrażu (Lento/Adresowo działki)
       const olxRotating = (u) => /\/v1\/files\/[a-z0-9]+-PL\//i.test(String(u || ''));
       const fingerprintOf = (r) => {
         const price = Number(r.price) || 0, area = Number(r.area_m2) || 0, rooms = Number(r.rooms) || 0;
@@ -1605,21 +1606,26 @@ function applyScrapedData(d, append) {
         let serverLead = leaderOf.has(r) ? rootOf(r) : null;
         while (serverLead && serverLead.__card) serverLead = serverLead.__card;   // lider sam wpadł do innej karty
         // Cross-portal cluster: cena identyczna + area ± 0.5 + to samo miasto + podobny tytuł
-        if (!serverLead && (price < 1000 || area < 10 || !city)) {
+        // 1.12: rekord BEZ metrażu (Lento/Adresowo działki) — łączymy po cenie + mieście + identycznym tytule (titleMap)
+        if (!serverLead && (price < 1000 || !city || (area < 10 && title.length < 12))) {
           clusteredList.push(r);  // brak wystarczających danych do klastra
           continue;
         }
-        const ck = `${price}|${Math.round(area)}|${city}|${title}`;
-        const fp = fingerprintOf(r);
-        const existing = serverLead || (r.dup ? null : (clusterMap.get(ck) || (fp && fpMap.get(fp))));
+        const noArea = area < 10;
+        const ck = noArea ? '' : `${price}|${Math.round(area)}|${city}|${title}`;
+        const tk = `${price}|${city}|${title}`;
+        const fp = noArea ? '' : fingerprintOf(r);
+        const existing = serverLead || (r.dup ? null : ((ck && clusterMap.get(ck)) || (fp && fpMap.get(fp)) || (title.length >= 12 && titleMap.get(tk))));
         if (!existing) {
-          clusterMap.set(ck, r);
+          if (ck) clusterMap.set(ck, r);
+          if (title.length >= 12 && !titleMap.has(tk)) titleMap.set(tk, r);
           if (fp) fpMap.set(fp, r);
           r.dupes = [r];   // 🔁 wszystkie kopie tego ogłoszenia (różne portale / różni pośrednicy)
           clusteredList.push(r);
         } else {
           r.__card = existing;
-          if (!clusterMap.has(ck)) clusterMap.set(ck, existing);
+          if (ck && !clusterMap.has(ck)) clusterMap.set(ck, existing);
+          if (title.length >= 12 && !titleMap.has(tk)) titleMap.set(tk, existing);
           if (fp && !fpMap.has(fp)) fpMap.set(fp, existing);
           (existing.dupes || (existing.dupes = [existing])).push(r);
           // Merge - dodaj do sources istniejącego

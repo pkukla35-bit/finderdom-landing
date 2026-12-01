@@ -150,7 +150,7 @@ _DT_REGEX = {
 _DUP_STOP = {"mieszkanie", "mieszkania", "sprzedaz", "sprzedaż", "wynajem", "wynajęcia", "wynajecia", "kawalerka", "pokoje", "pokój", "pokoi", "metrów", "metrow",
              "centrum", "blisko", "nowe", "nowa", "super", "okazja", "piękne", "piekne", "przestronne", "komfortowe", "umeblowane", "balkonem", "garażem", "garazem"}
 _DUP_STOP_DESC = _DUP_STOP | {"nieruchomość", "nieruchomosci", "nieruchomości", "oferta", "oferty", "sprzedaży", "sprzedazy", "zapraszam", "zapraszamy", "kontakt",
-                              "działka", "dzialka", "działce", "dzialce", "budynek", "budynku", "kuchnia", "łazienka", "lazienka", "salon", "sypialnie", "sypialnia",
+                              "działka", "dzialka", "działce", "dzialce", "działkę", "dzialke", "budowlana", "budowlanej", "sprzedam", "budynek", "budynku", "kuchnia", "łazienka", "lazienka", "salon", "sypialnie", "sypialnia",
                               "piętro", "pietro", "parter", "parterze", "garaż", "garaz", "ogród", "ogrod", "ogrodem", "taras", "tarasem", "balkon", "okolica", "okolicy",
                               "cichej", "spokojnej", "zielonej", "idealne", "idealny", "świetna", "swietna", "lokalizacja", "lokalizacji", "komunikacja", "dojazd",
                               "możliwość", "mozliwosc", "również", "rowniez", "został", "zostal", "która", "które", "który", "których", "którym", "bardzo",
@@ -245,6 +245,7 @@ def _dup_match(doc: dict, d: dict):
         pass
     dd = _dup_norm(d.get("district"))
     d_area = _num_or_zero(d.get("area_m2"))
+    no_area = not (area and d_area)   # któraś strona bez metrażu → łączymy tylko z pewnym dowodem (id, ulica, GPS, tytuł, opis), nie „po cenie”
     # 2b) Inwestycja deweloperska: cena = metraż × okrągła stawka zł/m² po OBU stronach (710 850 = 47,39 × 15 000; 699 194 = 47,89 × 14 600),
     #     a metraż lub cena się różnią → różne mieszkania tej samej inwestycji (piętra), nie duplikat. Gratka/Morizon rzadko oznaczają
     #     rynek pierwotny, a opisy dewelopera są identyczne, więc bez tej reguły 11 lokali zlewało się w „11 ogłoszeń · 6 pośredników”.
@@ -311,14 +312,16 @@ def _dup_match(doc: dict, d: dict):
     if len(str(doc.get("description") or "")) >= 80 and len(str(d.get("description") or "")) >= 80:
         a_t, b_t = _dup_desc_tokens(doc), _dup_desc_tokens(d)
         shared = a_t & b_t
+        if no_area:
+            return len(shared) >= 5 and len(shared) / max(1, min(len(a_t), len(b_t))) >= 0.25
         return len(shared) >= 4 or len(shared) / max(1, min(len(a_t), len(b_t))) >= 0.2
     # 6) Bez opisów: ta sama dzielnica (obie znane) lub wspólne słowo w tytule; dom bez żadnego z tych sygnałów = nie łączymy
-    if d_dist and dd and d_dist == dd:
+    if d_dist and dd and d_dist == dd and not no_area:
         return True
     if d_tokens & _dup_tokens(d.get("title")):
         return True
     # Mieszkanie, obie strony bez dzielnicy i bez opisów: tylko identyczna cena albo identyczny metraż przy znanej, zgodnej liczbie pokoi
-    if base_type not in ("dom", "działka", "dzialka") and not (d_dist or dd):
+    if base_type not in ("dom", "działka", "dzialka") and not (d_dist or dd) and not no_area:
         rooms_known = r1 not in (None, "", 0) and r2 not in (None, "", 0)
         return abs(_num_or_zero(d.get("price")) - price) < 1 or (rooms_known and abs(d_area - area) < 0.02)
     return False
@@ -342,7 +345,7 @@ def dup_prepare(doc: dict, include_urls: bool):
                  "price_history": doc.get("price_history") or []}
     # Rekord scalony z kilku portali (sources[]: Morizon+Gratka itp.) — każdy dodatkowy portal to kopia ogłoszenia
     extra_this = _cluster_copies(doc, this_copy["portal"], include_urls)
-    if price < 1000 or area < 5 or not city:
+    if price < 1000 or not city:
         tl = _price_timeline([this_copy] + extra_this)
         for c in [this_copy] + extra_this:
             c.pop("price_history", None)
@@ -371,10 +374,19 @@ def dup_prepare(doc: dict, include_urls: bool):
         "area_m2": {"$gte": area * 0.97, "$lte": area * 1.03},
     }
     and_parts = [{"$or": loc_or}] if place_names or len(loc_or) > 1 else []  # oferta bez miejscowości i GPS: szukamy po całej bazie (decyduje _dup_match: tylko pewne potwierdzenia)
-    if base_type == "dom":
+    # 1.12: rekordy BEZ metrażu (Lento/Adresowo działki: „Działka budowlana Wesoła Słomniki”, 270 000 zł, area=None) — kandydaci po cenie
+    #       i miejscowości, a kandydaci bez metrażu dla każdej oferty; o dopasowaniu decyduje _dup_match (bez metrażu tylko pewne dowody)
+    if area < 5:
+        del q["area_m2"]
+        if not place_names:
+            return this_copy, extra_this, {"count": 1 + len(extra_this), "agents": 1 if this_copy["seller_type"] == "posrednik" else 0, "owner_too": this_copy["seller_type"] == "prywatna",
+                    "agencies": [this_copy["agency"]] if this_copy["agency"].strip() else [], "items": extra_this, "this": this_copy, "timeline": _price_timeline([this_copy] + extra_this), "reason": "brak danych do porównania"}
+    elif base_type != "dom":
+        and_parts.append({"$or": [{"area_m2": q.pop("area_m2")}, {"area_m2": {"$in": [None, 0]}}]})
+    if base_type == "dom" and area >= 5:
         # domy: portale podają różne metraże (użytkowa / całkowita / z garażem) → przy identycznej cenie szukamy też 0,5×–2× metrażu (reguła 2d)
         del q["area_m2"]
-        and_parts.append({"$or": [{"area_m2": {"$gte": area * 0.97, "$lte": area * 1.03}},
+        and_parts.append({"$or": [{"area_m2": {"$gte": area * 0.97, "$lte": area * 1.03}}, {"area_m2": {"$in": [None, 0]}},
                                   {"price": {"$gte": price - 0.5, "$lte": price + 0.5}, "area_m2": {"$gte": area * 0.5, "$lte": area * 2.0}}]})
     if base_type:
         q["type"] = {"$regex": "^" + _build_diacritic_regex(base_type), "$options": "i"}

@@ -51,7 +51,9 @@ def summarize_doc(coll, doc: dict) -> dict:
     }
 
 
-def run(minutes: float = 240, threads: int = 8, limit: int = 0, dry_run: bool = False) -> dict:
+def run(minutes: float = 240, threads: int = 8, limit: int = 0, dry_run: bool = False, follow: bool = False) -> dict:
+    """follow=True (pętla minutowa, shard 4): przez `minutes` minut liczy TYLKO fazę „nowe” w kółko — nowe oferty dostają `dup` w ciągu
+    minuty od importu zamiast czekać na dzienny job (karty na /szukaj łączą się od razu). Gdy nie ma nic do policzenia — pauza 20 s."""
     db = MongoClient(os.environ["MONGODB_URI"])[os.environ.get("MONGODB_DB", "finderdom")]
     coll = db.listings
     for keys in ([("transaction_type", ASCENDING), ("price", ASCENDING)], [("dup.checked_at", ASCENDING)],
@@ -62,7 +64,7 @@ def run(minutes: float = 240, threads: int = 8, limit: int = 0, dry_run: bool = 
             print("index:", str(e)[:120])
 
     deadline = time.time() + minutes * 60
-    base = {"is_stale": {"$ne": True}, "price": {"$gte": 1000}, "area_m2": {"$gte": 5}}
+    base = {"is_stale": {"$ne": True}, "price": {"$gte": 1000}}   # 1.12: także oferty bez metrażu (działki Lento/Adresowo) — dup_logic radzi sobie bez area
     stale_cut = (datetime.now(timezone.utc) - timedelta(days=RECHECK_DAYS)).isoformat()
     phases = [("nowe (bez dup / stara wersja)", {**base, "dup.v": {"$ne": DUP_VERSION}}, [("added_at", DESCENDING)]),
               ("odświeżenie (> %d dni)" % RECHECK_DAYS, {**base, "dup.checked_at": {"$lt": stale_cut}}, [("dup.checked_at", ASCENDING)])]
@@ -86,6 +88,21 @@ def run(minutes: float = 240, threads: int = 8, limit: int = 0, dry_run: bool = 
                 print("błąd:", doc.get("external_id"), str(e)[:160])
             return None
 
+    if follow:
+        phases = phases[:1]
+        while time.time() < deadline:
+            before = stats["scanned"]
+            _run_phases(coll, phases, deadline, limit, stats, work, dry_run, threads)
+            if stats["scanned"] == before:
+                time.sleep(20)
+        print("KONIEC (follow):", stats)
+        return stats
+    _run_phases(coll, phases, deadline, limit, stats, work, dry_run, threads)
+    print("KONIEC:", stats)
+    return stats
+
+
+def _run_phases(coll, phases, deadline, limit, stats, work, dry_run, threads):
     for name, q, sort in phases:
         if time.time() > deadline or (limit and stats["scanned"] >= limit):
             break
@@ -116,8 +133,6 @@ def run(minutes: float = 240, threads: int = 8, limit: int = 0, dry_run: bool = 
                 print(f"  {stats}  ({(deadline - time.time()) / 60:.0f} min zostało)")
             if dry_run and not name.startswith("nowe"):
                 break  # dry-run bez zapisu zapętliłby się na tych samych rekordach
-    print("KONIEC:", stats)
-    return stats
 
 
 if __name__ == "__main__":
@@ -126,5 +141,6 @@ if __name__ == "__main__":
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--follow", action="store_true")
     a = ap.parse_args()
-    run(a.minutes, a.threads, a.limit, a.dry_run)
+    run(a.minutes, a.threads, a.limit, a.dry_run, a.follow)

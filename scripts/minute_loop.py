@@ -34,8 +34,9 @@ COMBOS = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("mieszkanie", "wynaj
           ("dzialka", "sprzedaz"), ("lokal", "sprzedaz"), ("dom", "wynajem"), ("dzialka", "wynajem"), ("lokal", "wynajem")]  # co 3 min
 EVERY_TICK = {("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("mieszkanie", "wynajem")}
 SHARD_ORDER = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("dzialka", "sprzedaz"), ("mieszkanie", "wynajem"), ("dom", "wynajem")]
-# przydział portali do shardów (zbalansowany liczbą żądań / wolnością portalu). Workflow ma max-parallel: 4 → 4 shardy pracują,
-# 5. job matrycy („dom wynajem”) kończy się od razu (inaczej czekałby w kolejce 85 min i jechał przesunięty o cykl).
+# przydział portali do shardów (zbalansowany liczbą żądań / wolnością portalu). Workflow ma max-parallel: 5 → 4 shardy pobierają,
+# 5. job matrycy („dom wynajem”, shard 4, bez portali) liczy na bieżąco duplikaty nowych ofert (compute_duplicates --follow), żeby karty
+# na /szukaj łączyły się w ciągu minuty od importu, a nie po dziennym jobie o 13:00.
 SHARDS = [
     ["otodom", "listaprzetargow", "syndykaukcje", "kruk", "krosno24", "szybko", "okolica", "nporta", "komercyjne"],
     ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento", "houser"],
@@ -254,7 +255,12 @@ def run_shard(prop: str, trans: str) -> None:
     started = time.time()
     log.info("═══ MINUTE LOOP shard %d (%s) leader=%s sources=%s okno %d–%d PL ═══", shard, f"{prop}/{trans}", leader, sources, *WINDOW_PL)
     if not sources:
-        log.info("minute: shard bez portali — kończę"); return
+        if not in_window():
+            log.info("minute: poza oknem — kończę"); return
+        import compute_duplicates
+        log.info("minute: shard %d → duplikaty nowych ofert na bieżąco (compute_duplicates --follow, %d min)", shard, JOB_BUDGET_S // 60 - 2)
+        compute_duplicates.run(minutes=JOB_BUDGET_S // 60 - 2, threads=6, follow=True)
+        return
     if not in_window():
         log.info("minute: poza oknem (%s PL) — kończę bez pętli", datetime.now(PL).strftime("%H:%M")); return
     db.settings.update_one({"_id": "minute_loop"}, {"$set": {f"shard_{shard}_started_at": datetime.now(timezone.utc).isoformat(), "sources": {str(i): s for i, s in enumerate(SHARDS)}}}, upsert=True)

@@ -1953,15 +1953,24 @@ async def admin_cleanup_stale(
     Auth: albo admin JWT albo header X-Cron-Secret=$CRON_SECRET (dla GitHub Actions)
     """
     await _authorize_cron_or_admin(request)
+    # ⏱️ Budżet: Vercel maxDuration = 30 s (vercel.json). 2–3.12 workflow padał FUNCTION_INVOCATION_TIMEOUT — tłumaczenia miały timeout 40 s,
+    #    a potem jeszcze 200 GET-ów. Każdy etap dostaje resztę budżetu, sprawdzanie URLi kończymy po czasie (reszta w kolejnej partii / za 6 h).
+    import time as _time
+    t0 = _time.monotonic()
+    budget = 26.0
+    left = lambda: budget - (_time.monotonic() - t0)
     daily = None
     if not dry_run:
         try:
-            daily = await _daily_jobs_if_due()
+            daily = await asyncio.wait_for(_daily_jobs_if_due(), timeout=max(2.0, min(10.0, left())))
         except Exception as e:
             logger.error("daily jobs failed: %s", str(e)[:200])
-        await _scheduler_tick("cleanup-stale", force=True)
         try:
-            foreign_tr = await asyncio.wait_for(_zagranica_translate_batch(80), timeout=40)   # 🌍 opisy zagraniczne → PL (partiami, co wywołanie)
+            await asyncio.wait_for(_scheduler_tick("cleanup-stale", force=True), timeout=max(2.0, min(10.0, left())))
+        except Exception as e:
+            logger.error("scheduler tick (cleanup) failed: %s", str(e)[:200])
+        try:
+            foreign_tr = await asyncio.wait_for(_zagranica_translate_batch(20), timeout=max(2.0, min(8.0, left() - 10)))   # 🌍 opisy zagraniczne → PL (partiami)
         except Exception as e:
             foreign_tr = {"error": str(e)[:120]}
     else:
@@ -2043,7 +2052,11 @@ async def admin_cleanup_stale(
         async with sem:
             return await check_url(d)
 
-    results = await _asyncio.gather(*[bounded(d) for d in docs])
+    tasks = [_asyncio.ensure_future(bounded(d)) for d in docs]
+    done, pending = await _asyncio.wait(tasks, timeout=max(3.0, left()))
+    for t in pending:
+        t.cancel()
+    results = [t.result() for t in done if not t.cancelled() and t.exception() is None]
     stale_ids = [r[0] for r in results if r[1]]
     checked_ids = [r[0] for r in results]
 
@@ -2066,7 +2079,9 @@ async def admin_cleanup_stale(
 
     return {
         "ok": True,
-        "checked": total_to_check,
+        "checked": len(checked_ids),
+        "skipped_timeout": total_to_check - len(checked_ids),
+        "took_s": round(_time.monotonic() - t0, 1),
         "marked_stale": marked_stale,
         "deleted_permanent": deleted_permanent,
         "dry_run": bool(dry_run),

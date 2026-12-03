@@ -5265,6 +5265,11 @@ async def _minute_loop_backstop() -> Optional[dict]:
     tok = await _github_token()
     if not tok:
         return {"error": "no_github_token"}
+    # atomowa rezerwacja (2 instancje serverless tykały równocześnie → 2 runy 2 s po sobie, 3.12)
+    claim = await db.settings.update_one({"_id": "minute_loop", "last_dispatch_at": st.get("last_dispatch_at")},
+                                         {"$set": {"last_dispatch_at": now.isoformat(), "dispatch_reason": "backend-backstop", "dispatch_status": "claimed"}})
+    if not claim.matched_count and st:
+        return None
     inputs = {"portal": "morizon", "city": "minute-loop", "max_pages": "1", "regions": "1"}
     async with httpx.AsyncClient(timeout=20) as client:
         r = await client.post(f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/scrape-portals.yml/dispatches",

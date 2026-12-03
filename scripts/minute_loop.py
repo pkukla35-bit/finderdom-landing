@@ -260,7 +260,7 @@ def run_shard(prop: str, trans: str) -> None:
         log.info("minute: poza oknem (%s PL) — kończę bez pętli", datetime.now(PL).strftime("%H:%M")); return
     db.settings.update_one({"_id": "minute_loop"}, {"$set": {f"shard_{shard}_started_at": datetime.now(timezone.utc).isoformat(), "sources": {str(i): s for i, s in enumerate(SHARDS)}}}, upsert=True)
     if shard == 3:   # duplikaty nowych ofert na bieżąco — wątek w tle (I/O Mongo), kończy się razem z jobem
-        import threading, compute_duplicates
+        import compute_duplicates
         threading.Thread(target=compute_duplicates.run, kwargs={"minutes": JOB_BUDGET_S // 60 - 2, "threads": 4, "follow": True}, daemon=True).start()
         log.info("minute: shard 3 → w tle compute_duplicates --follow (%d min)", JOB_BUDGET_S // 60 - 2)
     n = 0; dispatched = False

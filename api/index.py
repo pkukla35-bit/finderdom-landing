@@ -5274,7 +5274,8 @@ async def _minute_loop_backstop() -> Optional[dict]:
     async with httpx.AsyncClient(timeout=20) as client:
         r = await client.post(f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/scrape-portals.yml/dispatches",
                               headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}, json={"ref": "main", "inputs": inputs})
-    await db.settings.update_one({"_id": "minute_loop"}, {"$set": {"last_dispatch_at": now.isoformat(), "dispatch_reason": "backend-backstop", "dispatch_status": r.status_code}}, upsert=True)
+    await db.settings.update_one({"_id": "minute_loop"}, {"$set": {"last_dispatch_at": now.isoformat(), "dispatch_reason": "backend-backstop", "dispatch_status": r.status_code},
+                                                          "$push": {"dispatch_log": {"$each": [now.isoformat()], "$slice": -60}}}, upsert=True)
     logger.info("minute-loop backstop dispatch: %s", r.status_code)
     return {"dispatched": r.status_code}
 

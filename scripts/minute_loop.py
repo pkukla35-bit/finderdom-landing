@@ -215,7 +215,8 @@ def dispatch_next(db, reason: str) -> Optional[int]:
         st, _ = _gh(tok, f"/actions/workflows/{WORKFLOW}/dispatches", "POST", {"ref": "main", "inputs": INPUTS})
     except Exception as e:
         log.warning("minute: dispatch failed: %s", str(e)[:100]); st = None
-    db.settings.update_one({"_id": "minute_loop"}, {"$set": {"last_dispatch_at": datetime.now(timezone.utc).isoformat(), "dispatch_reason": reason, "dispatch_status": st}}, upsert=True)
+    db.settings.update_one({"_id": "minute_loop"}, {"$set": {"last_dispatch_at": datetime.now(timezone.utc).isoformat(), "dispatch_reason": reason, "dispatch_status": st},
+                                                    "$push": {"dispatch_log": {"$each": [datetime.now(timezone.utc).isoformat()], "$slice": -60}}}, upsert=True)   # health_check odróżnia runy pętli od importów
     log.info("minute: dispatch next run (%s) → %s", reason, st)
     return st
 

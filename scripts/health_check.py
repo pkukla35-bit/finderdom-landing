@@ -60,14 +60,26 @@ def fetch(url):
             return 0, str(e)
 
 
+_LOOP_DISPATCHES: list = []   # ISO-czasy dispatchów pętli minutowej (settings.minute_loop.dispatch_log) — te runy scrape-portals.yml to NIE importy portali
+
+
+def _is_loop_run(run) -> bool:
+    try:
+        t = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
+        return any(abs((t - datetime.fromisoformat(d)).total_seconds()) < 120 for d in _LOOP_DISPATCHES)
+    except Exception:
+        return False
+
+
 def gh_last_run(wf):
     tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not tok or not repo: return None
     try:
-        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?per_page=3&exclude_pull_requests=true",
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?per_page=30&exclude_pull_requests=true",
                                      headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(req, timeout=30) as r:
             runs = json.loads(r.read()).get("workflow_runs") or []
+        runs = [x for x in runs if not _is_loop_run(x)]
         done = [x for x in runs if x.get("status") == "completed"]
         if not done: return {"conclusion": "w toku", "url": runs[0]["html_url"] if runs else ""}
         return {"conclusion": done[0]["conclusion"], "url": done[0]["html_url"], "at": done[0]["created_at"]}
@@ -86,6 +98,16 @@ def main():
 
     weekend = now.astimezone(PL).weekday() >= 5   # importy chodzą pn–pt — w weekend 0 ofert „dziś” to norma, nie awaria
     rows, problems, critical = [], [], []
+    ml = db.settings.find_one({"_id": "minute_loop"}) or {}
+    _LOOP_DISPATCHES.extend(ml.get("dispatch_log") or [])
+    # ⏱️ pętla minutowa (1.12): puls, nowe dziś; w oknie 6–23 PL puls starszy niż 10 min = awaria (3.12: NameError wywalał 3 z 4 shardów przez 2 dni)
+    tick_age = (now - datetime.fromisoformat(ml["last_tick_at"])).total_seconds() / 60 if ml.get("last_tick_at") else None
+    in_window = 6 <= now.astimezone(PL).hour < 23
+    loop_new_today = ml.get(f"new_today_{now.astimezone(PL).strftime('%Y%m%d')}", 0)
+    shards_ok = [k for k in ("shard_0", "shard_1", "shard_2", "shard_3") if ml.get(k)]
+    if in_window and (tick_age is None or tick_age > 10):
+        critical.append(f"⏱️ Pętla minutowa NIE DZIAŁA: ostatni puls {('%.0f min temu' % tick_age) if tick_age is not None else 'nigdy'} "
+                        f"(okno 6–23 PL). Sprawdź scrape-portals.yml (city=minute-loop) — logi shardów.")
     for label, src, wf, url, counter in PORTALS:
         code, html = fetch(url)
         n_live = counter(html) if code == 200 else 0
@@ -197,6 +219,7 @@ def main():
     html = f"""<div style="font-family:Arial,sans-serif;max-width:720px;color:#111">
 <h2 style="color:#0B1836;margin:0 0 6px">Raport zdrowia importów — {date_s}</h2>
 {'<p style="margin:0 0 10px;color:#666;font-size:13px">Weekend — importy działają pn–pt, dzisiejsze „0” jest normalne; sprawdzono tylko dostępność portali i ostatnie biegi.</p>' if weekend else ''}
+<p style="margin:0 0 6px;color:#444">⏱️ Pętla minutowa: puls {('%.0f min temu' % tick_age) if tick_age is not None else '—'}, shardy z danymi: {len(shards_ok)}/4, nowych ofert dziś z pętli: <b>{loop_new_today}</b>.</p>
 <p style="margin:0 0 14px;color:#444">Dziś dodano <b>{today_all}</b> ofert: sprzedaż <b>{today_all - today_rent}</b>, wynajem <b>{today_rent}</b>. Aktywnych w bazie: <b>{total_active:,}</b> (w tym wynajem {active_rent:,}). Rozmiar bazy: {size_mb:.0f} MB / 5 GB.</p>
 <table style="border-collapse:collapse;margin:0 0 16px;font-size:13px"><thead><tr style="background:#f3f4f6"><th style="padding:5px 10px;text-align:left">Rodzaj</th><th style="padding:5px 10px;text-align:right">Dziś</th><th style="padding:5px 10px;text-align:right">Wczoraj</th></tr></thead><tbody>
 {"".join(f"<tr><td style='padding:5px 10px'>{st} {lb}</td><td style='padding:5px 10px;text-align:right;color:{'#b45309' if td == 0 else '#111'}'><b>{td}</b></td><td style='padding:5px 10px;text-align:right;color:#666'>{ty}</td></tr>" for st, lb, td, ty in type_rows)}

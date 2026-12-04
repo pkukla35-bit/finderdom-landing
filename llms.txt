@@ -1,6 +1,6 @@
 # FinderDom.pl
 
-> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 32 portali w jednym miejscu, nowe ogłoszenia co 1 minutę, przetargi i licytacje komornicze oraz oferty syndyków, bez duplikatów, z AI analizą cen. Dodatkowo: darmowe ogłoszenia właścicieli (Sprzedam / Wynajmę), baza poszukiwań kupujących (Poszukuję), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
+> Polska wyszukiwarka (agregator) ogłoszeń nieruchomości: oferty z 32 portali w jednym miejscu, nowe ogłoszenia co 1 minutę, przetargi i licytacje komornicze oraz oferty syndyków, bez duplikatów, z AI analizą cen. Dodatkowo: KAŻDY MOŻE DODAĆ WŁASNE OGŁOSZENIE za darmo (Sprzedam / Wynajmę) i WŁASNE POSZUKIWANIE NA MAPIE POSZUKIWAŃ (Poszukuję — widoczne dla właścicieli i biur), oferty zagraniczne (Hiszpania, Włochy, Portugalia, USA) z cenami w zł, wycena PDF, kalkulator kredytu i cotygodniowe raporty cen.
 
 ## Skąd są oferty (32 portali + własne ogłoszenia + zagranica)
 

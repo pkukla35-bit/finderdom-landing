@@ -45,6 +45,7 @@ SHARDS = [
     [],
 ]
 SLOW = {"domy": 2.0, "krn": 2.5, "okolica": 1.5, "allegrolokalnie": 1.0, "lento": 1.0, "sprzedajemy": 1.0}   # pauza między combo
+EVERY_N = {"kazo": 5, "allegrolokalnie": 5}   # 4.12: HTTP 429 przy odpytywaniu co minutę (13 błędów/85 min, 0 nowych) → co 5 minut
 
 
 def in_window(now: Optional[datetime] = None) -> bool:
@@ -273,6 +274,8 @@ def run_shard(prop: str, trans: str) -> None:
 
         def worker(src):
             try:
+                if src in EVERY_N and n % EVERY_N[src] != 0:
+                    results[src] = {"skipped": "every_n"}; return
                 if src == "otodom": results[src] = tick_otodom(coll, combos, now_iso)
                 elif src == "olx": results[src] = tick_olx(coll, combos, now_iso)
                 elif src == "nol": results[src] = tick_nol(coll, combos, now_iso)

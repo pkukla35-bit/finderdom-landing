@@ -82,7 +82,7 @@ gtag('set', 'url_passthrough', false);
       {"@type": "Offer", "name": "Ogłoszenie właściciela (Sprzedam / Wynajmę)", "price": "0", "priceCurrency": "PLN", "description": "Dodanie własnego ogłoszenia sprzedaży lub wynajmu jest bezpłatne, bez prowizji."},
       {"@type": "Offer", "name": "Plan Osobisty", "price": "25", "priceCurrency": "PLN", "description": "25 zł za 30 dni: pełny dostęp do wszystkich ofert ze wszystkich portali, linki do ogłoszeń, AI analiza ceny, alerty, baza poszukiwań (Poszukuję)."},
       {"@type": "Offer", "name": "Plan Firmowy (biura nieruchomości)", "price": "49", "priceCurrency": "PLN", "description": "49 zł za 30 dni za całe biuro: konto główne + 4 loginy dla agentów (kolejny login 29 zł), wszystkie województwa, CRM, leady, wyceny PDF bez limitu. 7 dni za darmo dla firm z NIP."},
-      {"@type": "Offer", "name": "Wycena nieruchomości PDF", "price": "10", "priceCurrency": "PLN", "description": "Jednorazowy raport wyceny PDF, bez konta."},
+      {"@type": "Offer", "name": "Wycena nieruchomości PDF", "price": "10", "priceCurrency": "PLN", "description": "Raport wyceny PDF oparty na realnych cenach transakcyjnych z Rejestru Cen Nieruchomości (RCN/GUGiK, akty notarialne) oraz aktualnych ofertach z 32 portali i analizie AI; bez konta."},
       {"@type": "Offer", "name": "Agency Abroad (biura zagraniczne)", "price": "45", "priceCurrency": "PLN", "description": "5 ofert za darmo, potem oferty bez limitu za 45 zł/mies."}
     ]
   }
@@ -682,13 +682,13 @@ gtag('set', 'url_passthrough', false);
 
       <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 22px;cursor:pointer">
         <summary style="font-weight:800;color:#fff;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center" itemprop="name">
-          <span>🧮 Jak działa algorytm wyceny nieruchomości?</span>
+          <span>🧮 Na czym opiera się wycena — na cenach transakcyjnych czy ofertowych?</span>
           <span style="color:#FFB800;font-size:20px;font-weight:900">+</span>
         </summary>
         <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer" style="margin-top:14px;color:#c5d0e6;font-size:14px;line-height:1.65" itemprop="text">
-          <p style="margin:0 0 10px">Nasz algorytm wyceny opiera się o <strong style="color:#FFDC80">metodę porównywania rynkowego (MPR)</strong> — analizuje aktualne oferty w promieniu 5 km od Twojej nieruchomości, uwzględniając metraż, liczbę pokoi, rok budowy, standard oraz rodzaj rynku (pierwotny/wtórny).</p>
-          <p style="margin:0 0 10px">Dla każdej wyceny prezentujemy: <strong>medianę cenową</strong> okolicy, <strong>rozstęp międzykwartylowy</strong> (typowy zakres cen), listę ofert porównawczych oraz oznaczenie "okazja / typowa / droższa". Wszystko oparte o realne dane rynkowe — nie o subiektywne oceny eksperta.</p>
-          <p style="margin:0">Profesjonalny raport PDF (10 zł) zawiera także <strong>historię cen z 30 dni</strong>, wykres trendu oraz analizę parametrów, które najbardziej wpływają na wycenę.</p>
+          <p style="margin:0 0 10px"><strong style="color:#FFDC80">Wycena opiera się na realnych cenach transakcyjnych</strong> z Rejestru Cen Nieruchomości (RCN, dane GUGiK z aktów notarialnych) — porównujemy Twoją nieruchomość z faktycznie zawartymi transakcjami w okolicy (dla mieszkań i działek w promieniu 1–6 km, podobny metraż, ten sam rynek, ostatnie 18–36 miesięcy; dla domów — transakcje w okolicy), a nie tylko z cenami ofertowymi.</p>
+          <p style="margin:0 0 10px">Drugą warstwą są <strong>aktualne oferty z 32 portali</strong> w promieniu 5 km (metoda porównywania rynkowego: metraż, pokoje, rok budowy, standard, rynek pierwotny/wtórny) — pokazują, za ile sprzedający wystawiają dziś podobne nieruchomości, oraz różnicę między ceną ofertową a transakcyjną. Trzecią — analiza AI, która ocenia wpływ parametrów na cenę i oznacza ofertę jako „okazja / typowa / droższa”.</p>
+          <p style="margin:0">Raport PDF (10 zł, bez konta; w Planie Firmowym bez limitu) zawiera: szacowaną cenę transakcyjną, medianę i rozstęp międzykwartylowy transakcji RCN, listę ostatnich transakcji i ofert porównawczych, historię cen oraz trend. <a href="/wycena" style="color:#FFB800">Wyceń nieruchomość →</a></p>
         </div>
       </details>
 
@@ -713,13 +713,13 @@ gtag('set', 'url_passthrough', false);
 
       <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 22px;cursor:pointer">
         <summary style="font-weight:800;color:#fff;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center" itemprop="name">
-          <span>🌍 Jakie miasta są dostępne w wyszukiwarce?</span>
+          <span>🌍 Jaki jest zasięg wyszukiwarki — tylko duże miasta czy cała Polska?</span>
           <span style="color:#FFB800;font-size:20px;font-weight:900">+</span>
         </summary>
         <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer" style="margin-top:14px;color:#c5d0e6;font-size:14px;line-height:1.65" itemprop="text">
-          <p style="margin:0 0 10px">Obecnie zbieramy oferty z <strong style="color:#FFDC80">20 największych miast w Polsce</strong>: Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Gdynia, Sopot, Łódź, Katowice, Szczecin, Bydgoszcz, Lublin, Białystok, Toruń, Rzeszów, Kielce, Olsztyn, Częstochowa, Radom oraz Bielsko-Biała.</p>
-          <p style="margin:0 0 10px">Dodatkowo, dzięki funkcji <strong>auto-promienia 15 km</strong>, wyszukiwarka automatycznie obejmuje okoliczne miejscowości — jeśli szukasz mieszkania w Warszawie, znajdziesz też oferty z Piaseczna, Legionowa czy Marek.</p>
-          <p style="margin:0">W kolejnych miesiącach planujemy rozszerzenie do <strong>40+ miast</strong> oraz uwzględnienie ofert z mniejszych miejscowości powiatowych.</p>
+          <p style="margin:0 0 10px"><strong style="color:#FFDC80">Cała Polska — wszystkie 16 województw, każde miasto, miasteczko i wieś.</strong> Importujemy oferty z list ogólnopolskich portali (nie tylko z dużych miast), więc znajdziesz ogłoszenia zarówno w Warszawie, Krakowie czy Gdańsku, jak i w Sanoku, Ełku, Ustce, Pleszewie czy Hajnówce — w każdej z tych mniejszych miejscowości mamy setki aktualnych ofert.</p>
+          <p style="margin:0 0 10px">Dodatkowo wyszukiwarka ma <strong>promień wokół miejscowości</strong> (domyślnie 15 km, do ustawienia ręcznie) — szukając w Warszawie zobaczysz też Piaseczno, Legionowo czy Marki, a szukając na wsi — sąsiednie gminy.</p>
+          <p style="margin:0">Oprócz Polski: <a href="/zagranica" style="color:#FFB800">oferty zagraniczne</a> z Hiszpanii, Włoch, Portugalii i USA (ceny w zł, opisy po polsku).</p>
         </div>
       </details>
 

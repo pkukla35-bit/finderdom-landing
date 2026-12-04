@@ -266,8 +266,9 @@ def enrich_galleries(coll, portal: str, log, limit: Optional[int] = None) -> Dic
     # 28.11: ponawiamy do 3× (co ≥ 12 h) — wcześniej jedna nieudana próba (portal oddał stronę bez galerii / blokadę z kodem 200)
     # blokowała ofertę na zawsze z 1 zdjęciem (szybko.pl: 197 z 359 ofert).
     retry_before = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat()
-    q = {"source": portal, "is_stale": {"$ne": True}, "url": {"$regex": "^https?://"},
-         "$and": [{"$or": [{"images": {"$exists": False}}, {"images.1": {"$exists": False}}]},
+    # 4.12: <4 zdjęć i brak potwierdzonej galerii (gallery_ok_at) — listy okolica/otodom dają 2–3 miniatury, które nie są galerią
+    q = {"source": portal, "is_stale": {"$ne": True}, "url": {"$regex": "^https?://"}, "gallery_ok_at": {"$exists": False},
+         "$and": [{"$or": [{"images": {"$exists": False}}, {"images.3": {"$exists": False}}]},
                   {"$or": [{"gallery_tries": {"$exists": False}},                                            # nigdy / stara logika (1 próba) → od razu
                            {"gallery_checked_at": {"$lt": retry_before}}]}]}                                   # kolejne próby co ≥ 12 h (najpierw najrzadziej próbowane)
     docs = list(coll.find(q, {"_id": 1, "url": 1, "image": 1, "gallery_tries": 1}).sort([("gallery_tries", 1), ("added_at", -1)]).limit(limit))

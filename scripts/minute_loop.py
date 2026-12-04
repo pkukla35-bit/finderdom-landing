@@ -45,7 +45,8 @@ SHARDS = [
     [],
 ]
 SLOW = {"domy": 2.0, "krn": 2.5, "okolica": 1.5, "allegrolokalnie": 1.0, "lento": 1.0, "sprzedajemy": 1.0}   # pauza między combo
-EVERY_N = {"kazo": 5, "allegrolokalnie": 5}   # 4.12: HTTP 429 przy odpytywaniu co minutę (13 błędów/85 min, 0 nowych) → co 5 minut
+EVERY_N = {"kazo": 5, "allegrolokalnie": 5}
+_TICK_NO = 0   # numer bieżącego ticka (ustawia run_shard) — do okresowych zadań w tick_portal   # 4.12: HTTP 429 przy odpytywaniu co minutę (13 błędów/85 min, 0 nowych) → co 5 minut
 
 
 def in_window(now: Optional[datetime] = None) -> bool:
@@ -119,10 +120,12 @@ def tick_portal(sp, coll, portal: str, combos: List[tuple], now_iso: str) -> Dic
         except Exception as e:
             out["err"] += 1; log.warning("  %s %s/%s: %s", portal, prop, trans, str(e)[:120])
         time.sleep(SLOW.get(portal, 0.4))
-    if out["new"]:
+    # 4.12: galerie — nowe + zaległe. Wcześniej limit = liczba nowych → gdy fetch padł (403/429) albo w ticku weszło >15 ofert, starsze
+    #       czekały na dzienny job (okolica „Komfortowy dom”: import 09:05, galeria 16:31). Teraz +5 zapasu, a co 10. tick sprzątamy zaległe.
+    if out["new"] or _TICK_NO % 10 == 0:
         try:
             from gallery import enrich_galleries
-            enrich_galleries(coll, portal, log, limit=min(out["new"], 15))
+            enrich_galleries(coll, portal, log, limit=min(out["new"] + 5, 25) if out["new"] else 8)
         except Exception as e:
             log.warning("  galerie %s: %s", portal, str(e)[:80])
     return out
@@ -265,9 +268,10 @@ def run_shard(prop: str, trans: str) -> None:
         import compute_duplicates
         threading.Thread(target=compute_duplicates.run, kwargs={"minutes": JOB_BUDGET_S // 60 - 2, "threads": 4, "follow": True}, daemon=True).start()
         log.info("minute: shard 3 → w tle compute_duplicates --follow (%d min)", JOB_BUDGET_S // 60 - 2)
+    global _TICK_NO
     n = 0; dispatched = False
     while True:
-        n += 1
+        n += 1; _TICK_NO = n
         t0 = time.time(); now_iso = datetime.now(timezone.utc).isoformat()
         combos = [c for c in COMBOS if c in EVERY_TICK or n % 3 == 1]
         results: Dict[str, Dict[str, Any]] = {}

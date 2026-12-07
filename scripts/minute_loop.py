@@ -39,13 +39,14 @@ SHARD_ORDER = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("dzialka", "spr
 # --follow), żeby karty na /szukaj łączyły się w ciągu minuty od importu, a nie po dziennym jobie o 13:00.
 SHARDS = [
     ["otodom", "listaprzetargow", "syndykaukcje", "kruk", "krosno24", "szybko", "okolica", "nporta", "komercyjne"],
-    ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento", "houser"],
-    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie", "kazo"],
-    ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci", "netdomy"],
+    ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento", "houser", "lm", "gieldaplocka"],
+    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie", "kazo", "jaslo4u", "portel"],
+    ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci", "netdomy", "krakowlokalnie"],
     [],
 ]
 SLOW = {"domy": 2.0, "krn": 2.5, "okolica": 1.5, "allegrolokalnie": 1.0, "lento": 1.0, "sprzedajemy": 1.0}   # pauza między combo
 EVERY_N = {"kazo": 5, "allegrolokalnie": 5}
+_FAILS: Dict[str, int] = {}   # kolejne porażki pobrania per portal (eskalacja pauzy)
 _TICK_NO = 0   # numer bieżącego ticka (ustawia run_shard) — do okresowych zadań w tick_portal   # 4.12: HTTP 429 przy odpytywaniu co minutę (13 błędów/85 min, 0 nowych) → co 5 minut
 
 
@@ -111,8 +112,11 @@ def tick_portal(sp, coll, portal: str, combos: List[tuple], now_iso: str) -> Dic
         try:
             html = sp.fetch(u); out["req"] += 1
             if html is None:
-                _COOLDOWN[portal] = time.time() + 300; out["err"] += 1
-                log.warning("  %s: brak HTML (%s/%s) — pauza 5 min", portal, prop, trans); break
+                _FAILS[portal] = _FAILS.get(portal, 0) + 1; out["err"] += 1
+                pause = 300 if _FAILS[portal] < 3 else 3600   # 7.12: listaprzetargow za Cloudflare (403 ×3 = 100 s czekania co 5 min) → po 3 porażkach pauza godzinę
+                _COOLDOWN[portal] = time.time() + pause
+                log.warning("  %s: brak HTML (%s/%s) — %d. porażka z rzędu, pauza %d min", portal, prop, trans, _FAILS[portal], pause // 60); break
+            _FAILS[portal] = 0
             items = P["parse"](html)
             docs = [d for d in (sp.normalize(portal, it, "Polska", prop, trans) for it in items) if d.get("price")]
             r = _upsert(coll, portal, docs, sp.price_history_ops, sp.with_price_history, now_iso)

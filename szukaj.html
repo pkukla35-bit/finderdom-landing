@@ -1094,7 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('archiveBack')?.addEventListener('click', (e) => { e.preventDefault(); setArchiveMode(false); });
 });
 // Bez planu API nie zwraca linku (url) — nazwę portalu bierzemy z pola source
-function portalFromSource(src) { const m = {otodom:'Otodom',olx:'OLX',nol:'NOL','nol-direct':'NOL',morizon:'Morizon',gratka:'Gratka',domiporta:'Domiporta',adresowo:'Adresowo',gethome:'Gethome',odwlasciciela:'OdWłaściciela',szybko:'Szybko',kupmieszkania:'KupMieszkania',listaprzetargow:'ListaPrzetargów',okolica:'Okolica',krn:'KRN',allegrolokalnie:'Allegro Lokalnie',sprzedajemy:'Sprzedajemy',lento:'Lento',homeportal:'HomePortal',domy:'Domy.pl',klikmapa:'Klikmapa',szybko:'Szybko',domplace:'Domplace',mojelokum:'MojeLokum',portalenieruchomosci:'PortaleNieruchomosci',krosno24:'Krosno24',tarnowiak:'Tarnowiak',nporta:'Nporta',houser:'Houser',kazo:'Kazo',komercyjne:'Komercyjne.pl',netdomy:'Netdomy',syndykaukcje:'SyndykAukcje',kruk:'KRUK Nieruchomości',realting:'Realting (zagranica)',greenacres:'Green-Acres (zagranica)',landelity:'Landelity (zagranica)',finderdom:'FinderDom'}; const k = String(src || '').toLowerCase(); return m[k] || (k && k !== 'apify' && k !== 'scrapingbee' ? k.charAt(0).toUpperCase() + k.slice(1) : null); }
+function portalFromSource(src) { const m = {otodom:'Otodom',olx:'OLX',nol:'NOL','nol-direct':'NOL',morizon:'Morizon',gratka:'Gratka',domiporta:'Domiporta',adresowo:'Adresowo',gethome:'Gethome',odwlasciciela:'OdWłaściciela',szybko:'Szybko',kupmieszkania:'KupMieszkania',listaprzetargow:'ListaPrzetargów',okolica:'Okolica',krn:'KRN',allegrolokalnie:'Allegro Lokalnie',sprzedajemy:'Sprzedajemy',lento:'Lento',homeportal:'HomePortal',domy:'Domy.pl',klikmapa:'Klikmapa',szybko:'Szybko',domplace:'Domplace',mojelokum:'MojeLokum',portalenieruchomosci:'PortaleNieruchomosci',krosno24:'Krosno24',tarnowiak:'Tarnowiak',nporta:'Nporta',houser:'Houser',kazo:'Kazo',komercyjne:'Komercyjne.pl',netdomy:'Netdomy',syndykaukcje:'SyndykAukcje',kruk:'KRUK Nieruchomości',lm:'LM.pl',gieldaplocka:'Giełda Płocka',jaslo4u:'Jasło4u',krakowlokalnie:'KrakówLokalnie',portel:'portEl',jelonka:'Jelonka',realting:'Realting (zagranica)',greenacres:'Green-Acres (zagranica)',landelity:'Landelity (zagranica)',finderdom:'FinderDom'}; const k = String(src || '').toLowerCase(); return m[k] || (k && k !== 'apify' && k !== 'scrapingbee' ? k.charAt(0).toUpperCase() + k.slice(1) : null); }
 function detectPortalFromUrl(url) {
   if (!url) return null;
   const u = String(url).toLowerCase();
@@ -1127,6 +1127,12 @@ function detectPortalFromUrl(url) {
   if (u.includes('netdomy.pl')) return 'Netdomy';
   if (u.includes('syndykaukcje.pl')) return 'SyndykAukcje';
   if (u.includes('kruk.eu')) return 'KRUK Nieruchomości';
+  if (u.includes('lm.pl')) return 'LM.pl';
+  if (u.includes('gieldaplocka.pl')) return 'Giełda Płocka';
+  if (u.includes('jaslo4u.pl')) return 'Jasło4u';
+  if (u.includes('krakowlokalnie.pl')) return 'KrakówLokalnie';
+  if (u.includes('portel.pl')) return 'portEl';
+  if (u.includes('jelonka.com')) return 'Jelonka';
   if (u.includes('realting.com')) return 'Realting';
   if (u.includes('green-acres.')) return 'Green-Acres';
   if (u.includes('landelity.com')) return 'Landelity';
@@ -1557,6 +1563,12 @@ function applyScrapedData(d, append) {
         if (u.includes('netdomy.pl')) return 'netdomy';
         if (u.includes('syndykaukcje.pl')) return 'syndykaukcje';
         if (u.includes('kruk.eu')) return 'kruk';
+        if (u.includes('lm.pl')) return 'lm';
+        if (u.includes('gieldaplocka.pl')) return 'gieldaplocka';
+        if (u.includes('jaslo4u.pl')) return 'jaslo4u';
+        if (u.includes('krakowlokalnie.pl')) return 'krakowlokalnie';
+        if (u.includes('portel.pl')) return 'portel';
+        if (u.includes('jelonka.com')) return 'jelonka';
         if (u.includes('domy.pl')) return 'domy';
         if (u.includes('klikmapa.pl') || u.includes('beldom.pl')) return 'klikmapa';
         if (u.includes('szybko.pl')) return 'szybko';

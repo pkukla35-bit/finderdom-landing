@@ -884,7 +884,8 @@ def fetch_cffi(url: str) -> Optional[str]:
 
 
 def fetch(url: str) -> Optional[str]:
-    if any(h in url for h in ("okolica.pl", "krn.pl", "allegrolokalnie.pl", "sprzedajemy.pl", "lento.pl", "nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl")):
+    if any(h in url for h in ("okolica.pl", "krn.pl", "allegrolokalnie.pl", "sprzedajemy.pl", "lento.pl", "nporta.pl", "houser.pl", "kazo.pl", "komercyjne.pl", "netdomy.pl",
+                              "syndykaukcje.pl", "kruk.eu", "lm.pl", "gieldaplocka.pl", "jaslo4u.pl", "krakowlokalnie.pl", "portel.pl", "jelonka.com")):
         return fetch_cffi(url)
     for _ in range(3):
         try:
@@ -929,7 +930,8 @@ def guess_city(portal: str, it: Dict[str, Any]) -> Optional[str]:
     elif portal == "listaprzetargow":
         return (it.get("loc0") or "").strip() or None   # „Radom, Południe” → Radom
     elif portal in ("okolica", "krn", "allegrolokalnie", "sprzedajemy", "lento", "homeportal", "domy", "klikmapa", "szybko", "domplace", "mojelokum",
-                    "nporta", "houser", "kazo", "komercyjne", "netdomy", "syndykaukcje", "kruk"):
+                    "nporta", "houser", "kazo", "komercyjne", "netdomy", "syndykaukcje", "kruk",
+                    "lm", "gieldaplocka", "jaslo4u", "krakowlokalnie", "portel", "jelonka"):
         t = (it.get("loc0") or "").strip()              # okolica: „Szczecin, Dąbie, ul. X”; krn: addressLocality; allegro: <address>
         return (t.title() if t.islower() else t) or None
     return None
@@ -1407,6 +1409,9 @@ PORTAL_CHAIN["gratka"] += ["portalenieruchomosci", "krosno24", "tarnowiak"]
 # ═══════════════ 1.12: nporta, houser, kazo, komercyjne, netdomy — scripts/portals_extra.py ═══════════════
 import portals_extra  # noqa: E402
 portals_extra.register(sys.modules[__name__])
+# 5.12: lokalne serwisy — lm.pl, gieldaplocka, jaslo4u, krakowlokalnie, portel, jelonka — scripts/portals_local.py
+import portals_local  # noqa: E402
+portals_local.register(sys.modules[__name__])
 
 
 if __name__ == "__main__":

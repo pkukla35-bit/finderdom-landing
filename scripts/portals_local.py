@@ -1,6 +1,7 @@
 """
 Lokalne serwisy ogłoszeniowe 5.12.2026 (zgłoszone przez użytkownika): lm.pl (Konin), gieldaplocka.pl (Płock), jaslo4u.pl (Jasło),
 krakowlokalnie.pl (Kraków), portel.pl (Elbląg), jelonka.com (Jelenia Góra). Rejestrowane w scrape_portals przez register() — jak portals_extra.
+jaslo4u.pl: z GitHub 403 (Cloudflare blokuje IP datacenter; lokalnie działa) — zostaje tylko w łańcuchu dziennym.
 Pominięte: landomo.pl (agregator — dublowałby nasze źródła), ogloszenia.trojmiasto.pl (Cloudflare), tylkodzialki.pl i polskie-nieruchomosci.pl
 (aplikacje JS bez list SSR), rzeszowiak.pl i ogloszenia.przemysl.pl (strony w ISO-8859-2 bez struktury kart — do zrobienia osobno).
 Wspólne zasady: listy mieszane → rodzaj z tytułu/kategorii (`_prop`), transakcja z tytułu/kategorii (`_trans`); miejscowość domyślnie
@@ -101,7 +102,9 @@ def parse_gieldaplocka(html: str) -> List[Dict[str, Any]]:
         opis = re.search(r'<div class="opis wi250">\s*(.*?)\s*</div>', c, re.S); opis = _txt(opis.group(1)) if opis else ""
         kind = u.group(1).split("_")[0]
         title = " ".join(x for x in [{"mieszkanie": "Mieszkanie", "dom": "Dom", "lokal": "Lokal", "dzialka": "Działka"}[kind],
-                                     f"{rooms} pok." if rooms and rooms.isdigit() else None, f"{area} m²" if area else None, "—", city, district] if x)
+                                     f"{rooms} pok." if rooms and rooms.isdigit() else None, f"{area} m²" if area else None,
+                                     "—" if (city or district) else None, city, district if district and district != "Inna" else None] if x)
+        if len(title) < 16 and opis: title = opis[:80]
         out.append(_item(id=u.group(2), url="https://www.gieldaplocka.pl/" + u.group(1), title=title, price=_money(price.group(1)) if price else None,
                          area=_money(area) if area else None, rooms=int(rooms) if rooms and rooms.isdigit() else None,
                          image=("https://www.gieldaplocka.pl/" + img.group(1)) if img else None, district=district if district and district != "Inna" else None,

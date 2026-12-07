@@ -40,7 +40,7 @@ SHARD_ORDER = [("mieszkanie", "sprzedaz"), ("dom", "sprzedaz"), ("dzialka", "spr
 SHARDS = [
     ["otodom", "listaprzetargow", "syndykaukcje", "kruk", "krosno24", "szybko", "okolica", "nporta", "komercyjne"],
     ["olx", "tarnowiak", "odwlasciciela", "mojelokum", "krn", "lento", "houser", "lm", "gieldaplocka"],
-    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie", "kazo", "jaslo4u", "portel"],
+    ["nol", "gethome", "domplace", "klikmapa", "homeportal", "domy", "allegrolokalnie", "kazo", "portel"],
     ["morizon", "gratka", "domiporta", "adresowo", "sprzedajemy", "portalenieruchomosci", "netdomy", "krakowlokalnie"],
     [],
 ]

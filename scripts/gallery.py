@@ -242,6 +242,12 @@ EXTRACTORS.update({
                                   if not re.search(r"-\d+x\d+\.|logo|mapa|avatar", u, re.I)])[:MAX_IMAGES],
     # syndykaukcje.pl (Listivo): slajdy <lst-gallery> data-url= — poza blokiem są zdjęcia „podobnych ogłoszeń”
     "kruk": lambda h: _dedupe(re.findall(r'<a href="(https://nieruchomosci\.kruk\.eu/wp-content/uploads/[^"]+)"[^>]*data-gallery="galleryApartment"', h))[:MAX_IMAGES],
+    # 7.12 lokalne serwisy
+    "krakowlokalnie": lambda h: _dedupe(re.findall(r'<img[^>]+src="(https://krakowlokalnie\.pl/images/[^"]+)"', (re.search(r'<div class="wl-photo">.*?</div>\s*</div>\s*</div>', h, re.S) or re.search(r"$", h)).group(0)))[:MAX_IMAGES],
+    "lm": lambda h: _dedupe(["https://www.lm.pl" + x for x in re.findall(r'(/media/ogloszenia_foto/\d+-f\d+-[^"\s]+?\.(?:jpe?g|png|webp))', h) if not re.search(r"\._\d+\.", x)])[:MAX_IMAGES],
+    "gieldaplocka": lambda h: _dedupe(["https://www.gieldaplocka.pl/" + x for x in re.findall(r'(photos/estates/\d+/(?!m_|s_)[^"\s]+\.(?:jpe?g|png|webp))', h)])[:MAX_IMAGES],
+    "portel": lambda h: _dedupe(re.findall(r'(https?://(?:www\.)?portel\.pl/ogl(?:img|webp|foto)/[^"\'\s]+\.(?:jpe?g|png|webp))', h))[:MAX_IMAGES],
+    "jelonka": lambda h: _dedupe(re.findall(r'(https://[^"\s]+cloudfront\.net/classifieds/listings/\d+/[^"\s]+)"', h))[:MAX_IMAGES],
     "syndykaukcje": lambda h: _dedupe(re.findall(r'data-url="(https://syndykaukcje\.pl/wp-content/uploads/[^"]+)"',
                                                  (re.search(r"<lst-gallery.*?</lst-gallery>", h, re.S) or re.search(r"$", h)).group(0)))[:MAX_IMAGES],
 })
